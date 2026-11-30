@@ -76,7 +76,7 @@ EJERCICIOS = [
     # ---------------- TRACCION VERTICAL ----------------
     dict(id="dominadas", nombre="Dominadas", patron="traccion_v",
          equipo=["peso_corporal"], nivel="avanzado", musculo="espalda",
-         q="como hacer dominadas tecnica", evita=[]),
+         q="como hacer dominadas tecnica", evita=["muneca"]),
     dict(id="dominadas_asistidas", nombre="Dominadas asistidas en maquina", patron="traccion_v",
          equipo=["maquina"], nivel="inicio", musculo="espalda",
          q="dominadas asistidas en maquina como se hace", evita=[]),
@@ -173,13 +173,13 @@ EJERCICIOS = [
     # ---------------- AGARRE / JIU JITSU ----------------
     dict(id="caminata_farmer", nombre="Caminata del farmer (pesa pesada)", patron="agarre",
          equipo=["mancuernas", "kettlebell"], nivel="inicio", musculo="agarre",
-         q="farmer walk caminata del agricultor tecnica", evita=[]),
+         q="farmer walk caminata del agricultor tecnica", evita=["muneca"]),
     dict(id="agarre_toalla_barra", nombre="Colgarse de la barra con toalla", patron="agarre",
          equipo=["barra", "peso_corporal"], nivel="intermedio", musculo="agarre",
-         q="ejercicio de agarre con toalla en la barra", evita=["hombro"]),
+         q="ejercicio de agarre con toalla en la barra", evita=["hombro", "muneca"]),
     dict(id="farmer_curl_mancuernas", nombre="Farmer hold con curl", patron="agarre",
          equipo=["mancuernas"], nivel="inicio", musculo="agarre",
-         q="farmer hold isometria con mancuernas", evita=[]),
+         q="farmer hold isometria con mancuernas", evita=["muneca"]),
     dict(id="rotacion_muneca_palo", nombre="Rotaciones de muneca con palo", patron="agarre",
          equipo=["peso_corporal"], nivel="inicio", musculo="agarre",
          q="ejercicios de movilidad de munecas para jiu jitsu", evita=[]),
@@ -208,14 +208,72 @@ EJERCICIOS = [
 
     # ---------------- POTENCIA ----------------
     dict(id="salto_cajon", nombre="Salto al cajon", patron="potencia",
-         equipo=["peso_corporal"], nivel="intermedio", musculo="pierna",
-         q="salto al cajon plyometrics tecnica", evita=["rodilla"]),
+         equipo=["cajon"], nivel="intermedio", musculo="pierna",
+         q="salto al cajon plyometrics tecnica", evita=["rodilla", "tobillo"]),
     dict(id="swing_kettlebell", nombre="Swing con kettlebell", patron="potencia",
          equipo=["kettlebell"], nivel="intermedio", musculo="gluteo",
          q="kettlebell swing tecnica", evita=["espalda"]),
     dict(id="remo_explosivo_bandas", nombre="Remo explosivo con banda", patron="potencia",
          equipo=["banda"], nivel="intermedio", musculo="espalda",
          q="remo explosivo con banda para deportes", evita=["espalda"]),
+
+    # ---------------- CLAVAS CON PESO (tradicional) ----------------
+    dict(id="clavas_circulos", nombre="Circulos con clavas", patron="movilidad",
+         equipo=["clavas"], nivel="inicio", musculo="hombro",
+         q="ejercicios con clavas indian clubs circulos", evita=["hombro"]),
+    dict(id="clavas_swings", nombre="Swing cruzado con clavas", patron="potencia",
+         equipo=["clavas"], nivel="intermedio", musculo="espalda",
+         q="clavas con peso swing tecnica", evita=["hombro"]),
+    dict(id="clavas_paseo", nombre="Paseo de clavas en alto", patron="agarre",
+         equipo=["clavas"], nivel="inicio", musculo="agarre",
+         q="clubbell carry clavas tecnica", evita=["hombro"]),
+
+    # ---------------- TRX / SUSPENSION ----------------
+    dict(id="trx_remo", nombre="Remo en TRX", patron="traccion_h",
+         equipo=["trx"], nivel="inicio", musculo="espalda",
+         q="remo en trx tecnica", evita=[]),
+    dict(id="trx_press_pecho", nombre="Press de pecho en TRX", patron="empuje_h",
+         equipo=["trx"], nivel="inicio", musculo="pecho",
+         q="press de pecho con trx flexiones", evita=["hombro"]),
+    dict(id="trx_sentadilla", nombre="Sentadilla asistida en TRX", patron="sentadilla",
+         equipo=["trx"], nivel="inicio", musculo="pierna",
+         q="sentadilla asistida con trx", evita=[]),
+    dict(id="trx_plancha", nombre="Plancha con pies en TRX", patron="core",
+         equipo=["trx"], nivel="intermedio", musculo="core",
+         q="plancha con trx en los pies", evita=["espalda"]),
+
+    # ---------------- BALON MEDICINAL ----------------
+    dict(id="balon_slam", nombre="Slam con balon medicinal", patron="potencia",
+         equipo=["balon"], nivel="intermedio", musculo="core",
+         q="slam con balon medicinal tecnica", evita=["espalda"]),
+    dict(id="balon_rotacion", nombre="Rotacion de tronco con balon", patron="core",
+         equipo=["balon"], nivel="inicio", musculo="core",
+         q="rotacion de tronco con balon medicinal", evita=[]),
+    dict(id="balon_lanzamiento_pecho", nombre="Lanzamiento de pecho con balon", patron="empuje_h",
+         equipo=["balon"], nivel="inicio", musculo="pecho",
+         q="lanzamiento de pecho con balon medicinal", evita=["hombro"]),
+
+    # ---------------- CAJON PLYOMETRICO ----------------
+    dict(id="cajon_step_up", nombre="Subida al cajon", patron="sentadilla",
+         equipo=["cajon"], nivel="inicio", musculo="pierna",
+         q="step up al cajon tecnica", evita=["rodilla"]),
+    dict(id="cajon_bajada_eccentrica", nombre="Bajada eccentrica del cajon", patron="sentadilla",
+         equipo=["cajon"], nivel="intermedio", musculo="pierna",
+         q="bajada eccentrica del cajon controlada", evita=["rodilla"]),
+
+    # ---------------- MAS VARIANTES DE PRESS DE PECHO ----------------
+    dict(id="press_banca_inclinado_barra", nombre="Press inclinado con barra", patron="empuje_h",
+         equipo=["barra"], nivel="intermedio", musculo="pecho",
+         q="press inclinado con barra tecnica", evita=["hombro"]),
+    dict(id="press_declinado_mancuernas", nombre="Press declinado con mancuernas", patron="empuje_h",
+         equipo=["mancuernas"], nivel="intermedio", musculo="pecho",
+         q="press declinado con mancuernas tecnica", evita=["hombro"]),
+    dict(id="aperturas_mancuernas_banca", nombre="Aperturas con mancuernas en banca", patron="empuje_h",
+         equipo=["mancuernas"], nivel="inicio", musculo="pecho",
+         q="aperturas con mancuernas en banca tecnica", evita=["hombro"]),
+    dict(id="press_polea_alta", nombre="Press de pecho en polea alta", patron="empuje_h",
+         equipo=["polea"], nivel="inicio", musculo="pecho",
+         q="press de pecho en polea alta tecnica", evita=[]),
 ]
 
 # indice por id
@@ -226,18 +284,25 @@ EQUIPAMIENTO = [
     ("barra", "Barra / rack"),
     ("mancuernas", "Mancuernas"),
     ("kettlebell", "Kettlebells"),
+    ("clavas", "Clavas con peso"),
     ("maquina", "Maquinas"),
     ("polea", "Poleas / cables"),
+    ("trx", "TRX / suspension"),
+    ("balon", "Balon medicinal"),
+    ("cajon", "Cajon plyometrico"),
     ("banda", "Bandas elasticas"),
     ("peso_corporal", "Solo peso corporal"),
 ]
 
-# lesiones/molestias que el alumno puede marcar
+# lesiones/molestias que el alumno puede marcar (ademas puede escribirlas
+# libre en el campo de texto de la ficha)
 LESIONES = [
     ("rodilla", "Rodilla"),
     ("hombro", "Hombro"),
     ("espalda", "Espalda baja"),
     ("cuello", "Cuello"),
+    ("muneca", "Muneca"),
+    ("tobillo", "Tobillo"),
 ]
 
 NIVELES = ["inicio", "intermedio", "avanzado"]

@@ -10,8 +10,14 @@ molestias) y la app le arma **una rutina nueva cada semana, sola**, con:
 - 📈 **Progresión automática**: onda de 4 semanas (carga → volumen → pico → descarga)
 - 🧠 **Consejo semanal del entrenador IA** (Google Gemini, con respaldo sin IA)
 - 💬 **Chat de preguntas** al entrenador IA
-- 🩹 **Filtro de molestias**: evita ejercicios que empeoren rodilla/hombro/espalda/cuello
+- 🩹 **Filtro de molestias**: chips + **campo de texto libre** ("me duele la
+  rodilla al bajar escaleras") que la app traduce a las categorías que filtran
 - 🥋 **Objetivo jiu jitsu**: prioriza agarre, cadera y cuello
+- 🏋️ **74 ejercicios** con 11 tipos de equipamiento: barra, mancuernas,
+  kettlebells, **clavas con peso**, máquinas, poleas, **TRX**,
+  **balón medicinal**, **cajón plyométrico**, bandas y peso corporal
+- 📦 **Press de pecho**: 10 variantes (banca barra/mancuernas, inclinado,
+  declinado, aperturas, máquina, polea, TRX, fondos…)
 
 ## Correr en tu PC
 
@@ -53,9 +59,9 @@ un link de búsqueda como respaldo.
 
 | Variable de entorno | Qué hace | Default |
 |---|---|---|
-| `GEMINI_API_KEY` | Clave de Google AI Studio. Sin ella, modo respaldo | — |
-| `GEMINI_MODEL` | Modelo a usar | `gemini-2.0-flash` |
-| `GEMINI_TIMEOUT` | Segundos de espera de la API | `20` |
+| `GEMINI_API_KEY` | Clave de Google AI Studio. Sin ella, modo respaldo (también se puede leer de `.gemini_key`) | — |
+| `GEMINI_MODEL` | Modelo a usar. Si no se define, la app prueba una cadena de modelos que responden (3.8-flash → flash-latest → 3.5-flash → flash-lite) | cadena automática |
+| `GEMINI_TIMEOUT` | Segundos de espera de la API | `25` |
 
 La IA **nunca rompe la app**: si falla o tarda, se usa el texto de respaldo.
 

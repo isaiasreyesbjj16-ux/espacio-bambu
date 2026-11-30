@@ -63,7 +63,7 @@
       <fieldset>
         <legend>¿Con qué entrenás?</legend>
         <div class="chips" id="chips-equipo">
-          {% for cod, nombre in [('barra','Barra / rack'),('mancuernas','Mancuernas'),('kettlebell','Kettlebells'),('maquina','Máquinas'),('polea','Poleas / cables'),('banda','Bandas elásticas'),('peso_corporal','Solo peso corporal')] %}
+          {% for cod, nombre in equipo %}
           <label class="chip">
             <input type="checkbox" value="{{ cod }}"
                    {{ 'checked' if ficha and cod in ficha['equipo'] else '' }}>
@@ -78,10 +78,10 @@
         <div class="chips" id="chips-molestias">
           <label class="chip chip-ok">
             <input type="checkbox" value="ninguna" id="chip-sin-molestias"
-                   {{ 'checked' if ficha and not ficha['molestias'] else '' }}>
+                   {{ 'checked' if ficha and not ficha['molestias'] and not ficha.get('molestias_texto') else '' }}>
             <span>Ninguna</span>
           </label>
-          {% for cod, nombre in [('rodilla','Rodilla'),('hombro','Hombro'),('espalda','Espalda baja'),('cuello','Cuello')] %}
+          {% for cod, nombre in lesiones %}
           <label class="chip">
             <input type="checkbox" value="{{ cod }}"
                    {{ 'checked' if ficha and cod in ficha['molestias'] else '' }}>
@@ -89,7 +89,17 @@
           </label>
           {% endfor %}
         </div>
-        <p class="ayuda">La app evita ejercicios que empeoren esas molestias. Si sentís dolor, pará y consultá con un profesional.</p>
+        <label class="campo" for="f-molestias-texto" style="margin-top:.9rem;display:block">
+          <span style="display:block;margin-bottom:.35rem">
+            Contanos con tus palabras dónde y cómo te duele
+          </span>
+          <textarea id="f-molestias-texto" rows="3" maxlength="500"
+                    placeholder="Ej: me duele la rodilla derecha al bajar escaleras; puntada en la muñeca izquierda al apoyarme"
+                    style="width:100%;background:var(--fondo-2);border:1px solid var(--borde);
+                           color:var(--texto);border-radius:12px;padding:.7rem .9rem;
+                           font-size:.95rem;resize:vertical">{{ ficha.get('molestias_texto','') if ficha else '' }}</textarea>
+        </label>
+        <p class="ayuda">La app evita ejercicios que empeoren esas molestias (marcá los chips o escribinos el detalle). Si sentís dolor, pará y consultá con un profesional.</p>
       </fieldset>
 
       <p class="error" id="ficha-error"></p>
@@ -120,6 +130,16 @@ document.querySelectorAll('#chips-molestias input:not(#chip-sin-molestias)')
 
 const seleccionados = id => [...document.querySelectorAll('#' + id + ' input:checked')].map(c => c.value);
 
+// el texto libre de molestias convive con los chips
+const txtMolestias = document.getElementById('f-molestias-texto');
+txtMolestias.addEventListener('input', () => {
+  if (txtMolestias.value.trim()) chipSin.checked = false;
+  else if (!seleccionados('chips-molestias').length) chipSin.checked = true;
+});
+chipSin.addEventListener('change', () => {
+  if (chipSin.checked) txtMolestias.value = '';
+});
+
 $('#form-ficha').addEventListener('submit', async e => {
   e.preventDefault();
   $('#ficha-error').textContent = '';
@@ -133,7 +153,8 @@ $('#form-ficha').addEventListener('submit', async e => {
       nivel: $('#f-nivel').value,
       dias: seleccionados('chips-dias'),
       equipo: seleccionados('chips-equipo'),
-      molestias: seleccionados('chips-molestias')
+      molestias: seleccionados('chips-molestias'),
+      molestias_texto: $('#f-molestias-texto').value
     });
     location.href = '/panel';
   } catch (err) {

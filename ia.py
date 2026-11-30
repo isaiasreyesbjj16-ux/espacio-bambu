@@ -7,7 +7,9 @@ ficha, su rutina de la semana y su historial de feedback.
 
 Configuracion (variable de entorno):
     GEMINI_API_KEY   clave de Google AI Studio  (https://aistudio.google.com/apikey)
-    GEMINI_MODEL     modelo a usar (por defecto: gemini-2.0-flash)
+                     (si no hay variable, se lee del archivo .gemini_key)
+    GEMINI_MODEL     modelo a usar (por defecto: cadena de modelos que
+                     responden para esta cuenta)
 
 Si no hay clave, `consejo_semana()` devuelve un texto de respaldo generado
 con las mismas reglas del motor: la app funciona igual, sin IA.
@@ -21,9 +23,41 @@ import os
 import urllib.error
 import urllib.request
 
-API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash"
-TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "20"))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# modelos en orden de preferencia; si uno falla (404/503) se pasa al
+# siguiente. Se valido en noviembre 2026 para una cuenta gratuita.
+MODELOS_FALLBACK = [
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-3.5-flash",
+    "gemini-flash-lite-latest",
+]
+
+
+def _leer_clave():
+    """Clave desde la variable de entorno o desde el archivo .gemini_key."""
+    k = os.environ.get("GEMINI_API_KEY", "").strip()
+    if k:
+        return k
+    ruta = os.path.join(BASE_DIR, ".gemini_key")
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            for linea in f:
+                linea = linea.strip()
+                if linea and not linea.startswith("#"):
+                    return linea
+    except OSError:
+        pass
+    return ""
+
+
+API_KEY = _leer_clave()
+MODELOS = MODELOS_FALLBACK[:]
+_env_modelo = os.environ.get("GEMINI_MODEL", "").strip()
+if _env_modelo:
+    MODELOS = [_env_modelo] + [m for m in MODELOS_FALLBACK if m != _env_modelo]
+TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "25"))
 
 API_URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
            "{model}:generateContent?key={key}")
@@ -33,13 +67,44 @@ OBJETIVO_ES = {
     "hipertrofia": "ganar musculo",
     "grasa": "bajar de peso y grasa",
     "jiu_jitsu": "mejorar su rendimiento en jiu jitsu",
-    "movilidad": "gananar movilidad y salud general",
+    "movilidad": "ganar movilidad y salud general",
 }
 
 
 def disponible():
     """True si hay una clave de Gemini configurada."""
     return bool(API_KEY)
+
+
+def _generar(prompt, temperature=0.7, max_tokens=400):
+    """
+    Llama a Gemini probando los modelos en orden hasta que uno responda.
+    Devuelve el texto limpio o None si ninguno contesta.
+    """
+    if not API_KEY:
+        return None
+    body = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": temperature,
+                             "maxOutputTokens": max_tokens},
+    }).encode("utf-8")
+
+    for modelo in MODELOS:
+        req = urllib.request.Request(
+            API_URL.format(model=modelo, key=API_KEY),
+            data=body, method="POST",
+            headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            texto = (data.get("candidates", [{}])[0]
+                        .get("content", {}).get("parts", [{}])[0]
+                        .get("text", "")).strip()
+            if texto:
+                return texto.replace("**", "").replace("__", "").replace("*", "")
+        except Exception:  # noqa: BLE001  (404, 503, timeout, JSON...)
+            continue
+    return None
 
 
 def _resumen_ficha(ficha):
@@ -57,6 +122,8 @@ def _resumen_ficha(ficha):
         partes.append(f"entrena {len(ficha['dias'])} dias por semana")
     if ficha.get("molestias"):
         partes.append("refiere molestias en: " + ", ".join(ficha["molestias"]))
+    if ficha.get("molestias_texto"):
+        partes.append("describe por escrito: '" + ficha["molestias_texto"] + "'")
     if ficha.get("comentario"):
         partes.append(f"comenta: '{ficha['comentario']}'")
     return "; ".join(partes) + "."
@@ -112,6 +179,9 @@ def _respaldo(ficha, rutina):
         extra += (" Acordate: con tus molestias en " +
                   ", ".join(ficha["molestias"]) +
                   ", si el dolor aumenta, pará y consultá.")
+    elif ficha.get("molestias_texto"):
+        extra += (" Acordate: con lo que nos contaste de tus molestias, "
+                  "si el dolor aumenta, pará y consultá.")
     if ficha.get("objetivo") == "jiu_jitsu":
         extra += (" Y no olvides: el agarre y la cadera son la base para el rolling.")
 
@@ -127,35 +197,11 @@ def consejo_semana(ficha, rutina, historial=None):
     if not disponible():
         return respaldo, False
 
-    prompt = _prompt(ficha, rutina, historial or [])
-    body = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.8,
-            "maxOutputTokens": 300,
-        },
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        API_URL.format(model=MODEL, key=API_KEY),
-        data=body,
-        method="POST",
-        headers={"Content-Type": "application/json"})
-
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        texto = (data.get("candidates", [{}])[0]
-                    .get("content", {}).get("parts", [{}])[0]
-                    .get("text", "")).strip()
-        if not texto:
-            return respaldo, False
-        # limpieza basica
-        texto = texto.replace("**", "").replace("__", "")
-        return texto, True
-    except (urllib.error.URLError, urllib.error.HTTPError,
-            TimeoutError, ValueError, KeyError, IndexError):
+    texto = _generar(_prompt(ficha, rutina, historial or []),
+                     temperature=0.8, max_tokens=300)
+    if not texto:
         return respaldo, False
+    return texto, True
 
 
 def consulta(pregunta, ficha, rutina):
@@ -179,26 +225,8 @@ def consulta(pregunta, ficha, rutina):
         f"{len(rutina.get('dias', []))} entrenos.\n\n"
         f"PREGUNTA: {pregunta}"
     )
-    body = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 400},
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        API_URL.format(model=MODEL, key=API_KEY),
-        data=body, method="POST",
-        headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        texto = (data.get("candidates", [{}])[0]
-                    .get("content", {}).get("parts", [{}])[0]
-                    .get("text", "")).strip()
-        if not texto:
-            return ("No pude generar una respuesta. Probá de nuevo en un momento.",
-                    False)
-        return texto.replace("**", ""), True
-    except (urllib.error.URLError, urllib.error.HTTPError,
-            TimeoutError, ValueError, KeyError, IndexError):
+    texto = _generar(prompt, temperature=0.6, max_tokens=400)
+    if not texto:
         return ("No pude responder ahora (problema con la IA). "
                 "Probá de nuevo en unos minutos.", False)
+    return texto, True

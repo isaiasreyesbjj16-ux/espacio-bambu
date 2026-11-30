@@ -25,6 +25,7 @@ devuelve la misma estructura de datos.
 """
 
 import random
+import unicodedata
 from datetime import date, timedelta
 
 from ejercicios import EJERCICIOS, POR_ID
@@ -155,6 +156,20 @@ CARGAS_BASE = {
     "crunch_polea_rodillas": (0.30, "stack"),
     "face_pull": (0.30, "stack"),
     "pallof_press": (0.25, "stack"),
+    "press_polea_alta": (0.45, "stack"),
+    # --- clavas con peso (por mano) ---
+    "clavas_circulos": (0.10, "mano"),
+    "clavas_swings": (0.12, "mano"),
+    "clavas_paseo": (0.15, "mano"),
+    # --- balon medicinal (peso del balon) ---
+    "balon_slam": (0.12, "mano"),
+    "balon_rotacion": (0.10, "mano"),
+    "balon_lanzamiento_pecho": (0.12, "mano"),
+    # --- variantes de press de pecho ---
+    "press_banca_inclinado_barra": (0.60, "barra"),
+    "press_declinado_mancuernas": (0.22, "mano"),
+    "aperturas_mancuernas_banca": (0.15, "mano"),
+    # TRX y cajon: con el propio peso del cuerpo (sin carga externa)
 }
 
 # ajuste de la carga segun nivel y objetivo
@@ -288,6 +303,38 @@ def texto_carga(peso_kg, unidad):
     return f"{kg} kg de stack"
 
 
+# ---------------------------------------------------------------------------
+# Molestias escritas libre por el alumno: se traducen a las mismas categorias
+# que usan los filtros (rodilla, hombro, espalda, cuello, muneca, tobillo).
+# ---------------------------------------------------------------------------
+CATEGORIAS_POR_TEXTO = {
+    "rodilla": ["rodilla", "rodillas", "rotula", "rotulas", "menisco",
+                "meniscos", "ligamento cruzado", "pcr"],
+    "hombro": ["hombro", "hombros", "manguito", "supraespinoso",
+               "subacromial", "bursitis", "escapula", "omoplato"],
+    "espalda": ["espalda", "lumbar", "columna", "hernia", "disco",
+                "ciatica", "ciatico", "sacrolumbar"],
+    "cuello": ["cuello", "cervical", "nuca", "torticolis"],
+    "muneca": ["muneca", "munecas", "carpiano", "mano", "manos"],
+    "tobillo": ["tobillo", "tobillos", "aquiles"],
+}
+
+
+def _sin_tilde(s):
+    """Minusculas sin acentos, para que 'muñeca' y 'muneca' matcheen igual."""
+    s = unicodedata.normalize("NFD", str(s).lower())
+    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+
+
+def categorias_desde_texto(texto):
+    """Devuelve las categorias de molestias que menciona el texto libre."""
+    if not texto:
+        return []
+    t = _sin_tilde(texto)
+    return [cat for cat, palabras in CATEGORIAS_POR_TEXTO.items()
+            if any(p in t for p in palabras)]
+
+
 def generar_rutina(ficha, historial=None, fecha=None):
     """
     Genera la rutina de la semana para el alumno.
@@ -322,6 +369,10 @@ def generar_rutina(ficha, historial=None, fecha=None):
     lesionadas = ficha.get("molestias", []) or []
     # "ninguna" no es lesion
     lesionadas = [m for m in lesionadas if m and m != "ninguna"]
+    # lo que escribio libre el alumno se suma a las categorias que filtran
+    for cat in categorias_desde_texto(ficha.get("molestias_texto", "")):
+        if cat not in lesionadas:
+            lesionadas.append(cat)
     equipo = ficha.get("equipo") or ["peso_corporal"]
     nivel = ficha.get("nivel", "inicio")
     objetivo = ficha.get("objetivo", "hipertrofia")
@@ -404,7 +455,8 @@ def generar_rutina(ficha, historial=None, fecha=None):
         onda_key=(semana_nro - 1) % 4,
         objetivo=objetivo,
         dias=dias_salida,
-        advertencia=_advertencia(objetivo, lesionadas),
+        advertencia=_advertencia(objetivo, lesionadas,
+                                 ficha.get("molestias_texto", "")),
     )
 
 
@@ -467,16 +519,23 @@ def _nota_dia(tipo, objetivo, lesionadas, onda):
         base += " (Molestia en hombro: no pases el dolor.)"
     if "espalda" in lesionadas:
         base += " (Molestia en espalda: mantene el core firme.)"
+    if "muneca" in lesionadas:
+        base += " (Molestia en muñeca: cuidá el agarre y las posiciones de apoyo.)"
+    if "tobillo" in lesionadas:
+        base += " (Molestia en tobillo: evitá saltos y rangos que te duelan.)"
     if objetivo == "jiu_jitsu":
         base += " Entrenás gi/no-gi: priorizá agarre y cadera estable."
     return base
 
 
-def _advertencia(objetivo, lesionadas):
+def _advertencia(objetivo, lesionadas, texto_libre=""):
     avisos = ["Esta rutina es una guía orientativa. No reemplaza la evaluación de un profesional."]
     if lesionadas:
-        avisos.append("Tenés molestias marcadas (" + ", ".join(lesionadas) +
-                      "). Si el dolor persiste, consulta con un profesional de salud antes de entrenar.")
+        aviso = "Tenés molestias marcadas (" + ", ".join(lesionadas) + ")"
+        if texto_libre:
+            aviso += ' — "' + texto_libre.strip()[:120] + '"'
+        avisos.append(aviso +
+                      ". Si el dolor persiste, consulta con un profesional de salud antes de entrenar.")
     if objetivo == "jiu_jitsu":
         avisos.append("Si tenés clase de jiu jitsu el mismo día, hacé la fuerza después del rolling o en día aparte.")
     return avisos

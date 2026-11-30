@@ -108,6 +108,7 @@ def init_db():
             dias TEXT,
             equipo TEXT,
             molestias TEXT,
+            molestias_texto TEXT,
             comentario TEXT,
             actualizado TEXT
         );
@@ -127,6 +128,19 @@ def init_db():
         );
         """
     )
+    # migracion: bancos viejos no tienen la columna de molestias escritas
+    # (se comprueba antes para no abortar la transaccion en Postgres)
+    if DB_MODE == "sqlite":
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(fichas)").fetchall()]
+        falta = "molestias_texto" not in cols
+    else:
+        fila = conn.execute(
+            "SELECT count(*) AS n FROM information_schema.columns "
+            "WHERE table_name='fichas' AND column_name='molestias_texto'"
+        ).fetchone()
+        falta = int(fila["n"] if isinstance(fila, dict) else fila[0]) == 0
+    if falta:
+        conn.execute("ALTER TABLE fichas ADD COLUMN molestias_texto TEXT")
     conn.commit()
 
 
@@ -158,6 +172,7 @@ def leer_ficha(uid):
     f = dict(row)
     for k in ("dias", "equipo", "molestias"):
         f[k] = json.loads(f[k] or "[]")
+    f["molestias_texto"] = f.get("molestias_texto") or ""
     return f
 
 
@@ -187,7 +202,8 @@ def pagina_registro():
 def pagina_ficha():
     u = requerir_login()
     f = leer_ficha(u["id"])
-    return render_template("ficha.html", ficha=f)
+    return render_template("ficha.html", ficha=f, equipo=EQUIPAMIENTO,
+                           lesiones=LESIONES)
 
 
 @app.route("/panel")
@@ -304,6 +320,8 @@ def api_ficha():
     molestias = [x for x in (d.get("molestias") or []) if x in [m[0] for m in LESIONES] or x == "ninguna"]
     if "ninguna" in molestias:
         molestias = []
+    # molestias escritas libre (el alumno describe el dolor con sus palabras)
+    molestias_texto = (d.get("molestias_texto") or "").strip()[:500]
 
     comentario = (d.get("comentario") or "").strip()[:500]
     edad = int(d["edad"]) if str(d.get("edad") or "").strip().isdigit() else None
@@ -312,16 +330,18 @@ def api_ficha():
     conn = db()
     conn.execute(
         """INSERT INTO fichas (usuario_id, peso, edad, altura, objetivo, nivel,
-                               dias, equipo, molestias, comentario, actualizado)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                               dias, equipo, molestias, molestias_texto,
+                               comentario, actualizado)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT(usuario_id) DO UPDATE SET
              peso=excluded.peso, edad=excluded.edad, altura=excluded.altura,
              objetivo=excluded.objetivo, nivel=excluded.nivel, dias=excluded.dias,
              equipo=excluded.equipo, molestias=excluded.molestias,
+             molestias_texto=excluded.molestias_texto,
              comentario=excluded.comentario, actualizado=excluded.actualizado""",
         (u["id"], peso, edad, altura, objetivo, nivel,
          json.dumps(dias), json.dumps(equipo), json.dumps(molestias),
-         comentario, datetime.now().isoformat()))
+         molestias_texto, comentario, datetime.now().isoformat()))
     conn.commit()
     return jsonify(ok=True)
 
@@ -490,6 +510,7 @@ def api_regenerar():
                  (u["id"], semana, anio))
     conn.commit()
     r, _ = _asegurar_rutina_semana(u, f)
+    _adjuntar_videos(r)
     return jsonify(rutina=r)
 
 
@@ -513,7 +534,8 @@ def api_demo():
                VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
             (uid, 78, 30, 175, "jiu_jitsu", "intermedio",
              json.dumps(["lun", "mie", "vie"]),
-             json.dumps(["barra", "mancuernas", "polea", "peso_corporal"]),
+             json.dumps(["barra", "mancuernas", "polea", "kettlebell",
+                         "clavas", "trx", "peso_corporal"]),
              json.dumps(["rodilla"]),
              "Acompañar el jiu jitsu: mas agarre, cadera fuerte y resistencia para el rolling.",
              datetime.now().isoformat()))
