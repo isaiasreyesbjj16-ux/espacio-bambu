@@ -64,6 +64,10 @@ def db():
         if DB_MODE == "sqlite":
             g.db = dbadapter.connect_sqlite(DB_PATH)
         else:
+            # Render entrega postgres://... ; psycopg acepta postgresql://
+            url = os.environ.get("DATABASE_URL", "")
+            if url.startswith("postgres://"):
+                os.environ["DATABASE_URL"] = "postgresql://" + url[10:]
             g.db = dbadapter.connect()   # postgres/mysql via DATABASE_URL
     return g.db
 
@@ -80,6 +84,9 @@ def init_db():
     if DB_MODE == "sqlite":
         conn = dbadapter.connect_sqlite(DB_PATH)
     else:
+        url = os.environ.get("DATABASE_URL", "")
+        if url.startswith("postgres://"):
+            os.environ["DATABASE_URL"] = "postgresql://" + url[10:]
         conn = dbadapter.connect()
     conn.executescript(
         """

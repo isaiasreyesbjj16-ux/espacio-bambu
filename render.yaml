@@ -1,3 +1,9 @@
+databases:
+  - name: espacio-bambu-db
+    plan: free
+    databaseName: bambu
+    user: bambu
+
 services:
   - type: web
     name: espacio-bambu
@@ -12,7 +18,9 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: espacio-bambu-db
+          property: connectionString
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
