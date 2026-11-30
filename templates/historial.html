@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+
+<div class="panel-top">
+  <div>
+    <h1>Historial de rutinas</h1>
+    <p class="sub">Una rutina nueva cada semana. Acá quedan todas.</p>
+  </div>
+  <a class="btn btn-primario" href="{{ url_for('panel') }}">Mi rutina actual</a>
+</div>
+
+{% if rutinas %}
+<div class="card">
+  <table class="tabla">
+    <thead>
+      <tr><th>Semana</th><th>Año</th><th>Generada</th><th>Qué tan dura</th><th>Completado</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in rutinas %}
+      <tr>
+        <td><b>{{ r['semana'] }}</b></td>
+        <td>{{ r['anio'] }}</td>
+        <td>{{ r['fecha_generada'][:10] }}</td>
+        <td>{% if r['rpe'] %}{{ r['rpe'] }}/10{% else %}<span class="gris">sin datos</span>{% endif %}</td>
+        <td>{% if r['completado'] is not none %}{{ r['completado'] }}%{% else %}<span class="gris">—</span>{% endif %}</td>
+        <td><a class="link" href="{{ url_for('pagina_rutina', rid=r['id']) }}">Ver →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card vacio">
+  <p>Todavía no tenés rutinas guardadas. Entrá al panel y la primera se genera sola.</p>
+  <a class="btn btn-primario" href="{{ url_for('panel') }}">Ver mi rutina</a>
+</div>
+{% endif %}
+
+{% endblock %}

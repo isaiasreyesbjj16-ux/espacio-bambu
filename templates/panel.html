@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% block titulo %}Mi rutina{% endblock %}
+{% block contenido %}
+
+<div class="panel-top">
+  <div>
+    <h1>Hola, {{ usuario['nombre'].split(' ')[0] }}</h1>
+    <p class="sub" id="sub-semana">Cargando tu rutina de la semana…</p>
+  </div>
+  <div class="acciones">
+    <button class="btn btn-secundario" id="btn-regenerar" title="Genera otra rutina para esta misma semana">Cambiar rutina</button>
+    <a class="btn btn-ficha" href="{{ url_for('pagina_ficha') }}">Editar ficha</a>
+  </div>
+</div>
+
+<div class="avisos" id="avisos"></div>
+
+<section class="card consejo" id="caja-consejo" hidden>
+  <div class="consejo-head">
+    <span class="badge">Tu entrenador</span>
+    <span class="consejo-origen"></span>
+  </div>
+  <p class="consejo-texto"></p>
+</section>
+
+<div id="cargando" class="skeleton">
+  <div class="sk-linea ancho"></div>
+  <div class="sk-linea"></div>
+  <div class="sk-linea"></div>
+  <div class="sk-linea corta"></div>
+</div>
+
+<div id="contenido" hidden>
+  <!-- Feedback de la semana anterior -->
+  <section class="card feedback" id="caja-feedback" hidden>
+    <h2>¿Cómo te fue la semana pasada?</h2>
+    <p class="sub">Con esto la app ajusta cargas y ejercicios de la próxima rutina.</p>
+    <div class="feedback-fila">
+      <div>
+        <label class="mini">Qué tan dura estuvo (1 = muy fácil, 10 = me desmayé)</label>
+        <div class="rpe" id="rpe"></div>
+      </div>
+      <div>
+        <label class="mini">¿Cuánto de la rutina hiciste?</label>
+        <div class="pct-fila">
+          <input type="range" id="pct" min="0" max="100" step="10" value="100">
+          <span id="pct-valor">100%</span>
+        </div>
+      </div>
+    </div>
+    <label class="mini">Comentarios (opcional): ¿algo te dolió? ¿qué cambiarias?</label>
+    <textarea id="fb-comentarios" rows="2" placeholder="Ej: la sentadilla me dolió en la rodilla derecha"></textarea>
+    <button class="btn btn-primario" id="btn-feedback">Guardar y preparar próxima rutina</button>
+  </section>
+
+  <!-- Rutina actual -->
+  <section class="card">
+    <div class="rutina-head">
+      <div>
+        <span class="badge" id="onda"></span>
+        <h2 id="rutina-titulo">Rutina de la semana</h2>
+        <p class="sub" id="rutina-fechas"></p>
+      </div>
+      <div class="estadisticas" id="estadisticas"></div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="dias"></div>
+  </section>
+
+  <section class="card">
+    <h2>Preguntale a tu entrenador IA</h2>
+    <p class="sub">Dudas sobre ejercicios, descanso o cómo hacer un movimiento.</p>
+    <div class="chat" id="chat">
+      <div class="chat-msg chat-ia">¡Hola! Preguntame lo que necesites de tu rutina de esta semana. 💪</div>
+    </div>
+    <form class="chat-form" id="form-chat">
+      <input type="text" id="chat-pregunta" maxlength="300"
+             placeholder="Ej: ¿cómo hago la sentadilla si me duele la rodilla?" autocomplete="off">
+      <button class="btn btn-primario" type="submit" id="chat-enviar">Preguntar</button>
+    </form>
+    <p class="ayuda" id="chat-estado"></p>
+  </section>
+
+  <section class="card">
+    <h2>Próximos pasos</h2>
+    <ul class="checklist">
+      <li>Guardá en el calendario los días que elegiste para entrenar.</li>
+      <li>Antes de cada ejercicio mirá el video (click en «Ver tutorial»).</li>
+      <li>Cuando termine la semana, contestá el feedback: eso hace que la rutina nueva se adapte a vos.</li>
+    </ul>
+  </section>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+let ruteoActual = null;
+
+function fmtFecha(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('es-AR', {day:'numeric', month:'long'});
+}
+
+function renderEjercicio(e) {
+  const busqueda = 'https://www.youtube.com/results?search_query=' +
+    encodeURIComponent(e.nombre + ' tecnica');
+  const embed = e.video
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${e.video}?rel=0"
+         title="Tutorial: ${e.nombre}" loading="lazy" allowfullscreen></iframe>`
+    : `<a class="video-link" href="${busqueda}" target="_blank" rel="noopener">
+         Buscar «${e.nombre}» en YouTube ↗</a>`;
+  const carga = e.carga_texto
+    ? `<span class="tag tag-peso">⚖️ Trabajá con ${e.carga_texto}</span>`
+    : `<span class="tag">Cuerpo libre</span>`;
+  return `
+  <article class="ejercicio">
+    <div class="ej-info">
+      <h4>${e.nombre}</h4>
+      <div class="ej-tags">
+        <span class="tag tag-serie">${e.series} × ${e.reps}</span>
+        <span class="tag">Descanso ${e.descanso}s</span>
+        <span class="tag">Técnica ${e.tecnica}</span>
+        ${carga}
+        <span class="tag tag-suave">${e.musculo}</span>
+      </div>
+    </div>
+    <details class="video">
+      <summary>Ver tutorial</summary>
+      <div class="video-wrap">${embed}</div>
+    </details>
+  </article>`;
+}
+
+function render(data) {
+  const r = data.rutina;
+  ruteoActual = r;
+  const d = r.datos;
+
+  document.getElementById('onda').textContent = d.onda;
+  document.getElementById('rutina-titulo').textContent = `Rutina semana ${d.semana}`;
+  document.getElementById('rutina-fechas').textContent =
+    `Semana del ${fmtFecha(d.lunes)} · Generada automáticamente${data.nueva ? ' hoy' : ''}`;
+
+  const totalEj = d.dias.reduce((n, x) => n + x.ejercicios.length, 0);
+  const conVideo = d.dias.reduce((n, x) =>
+    n + x.ejercicios.filter(e => e.video).length, 0);
+  document.getElementById('estadisticas').innerHTML = `
+    <div class="stat"><b>${d.dias.length}</b><span>entrenos</span></div>
+    <div class="stat"><b>${totalEj}</b><span>ejercicios</span></div>
+    <div class="stat"><b>${conVideo}</b><span>con video</span></div>`;
+
+  document.getElementById('avisos').innerHTML =
+    (d.advertencia || []).map(a => `<div class="aviso">⚠️ ${a}</div>`).join('');
+
+  // consejo semanal (IA o respaldo)
+  const consejo = document.getElementById('caja-consejo');
+  if (d.consejo) {
+    consejo.hidden = false;
+    consejo.querySelector('.consejo-texto').textContent = d.consejo;
+    consejo.querySelector('.consejo-origen').textContent =
+      d.consejo_ia ? '✨ Consejo generado por tu entrenador IA' : 'Consejo del entrenador';
+  }
+
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = d.dias.map((dia, i) =>
+    `<button class="tab ${i===0?'activo':''}" data-i="${i}">${dia.dia}</button>`).join('');
+  tabs.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    tabs.querySelectorAll('.tab').forEach(x => x.classList.remove('activo'));
+    t.classList.add('activo');
+    mostrarDia(+t.dataset.i);
+  }));
+
+  window._dias = d.dias;
+  mostrarDia(0);
+
+  // feedback: solo si hay una rutina anterior sin calificar
+  if (data.pendiente) {
+    const caja = document.getElementById('caja-feedback');
+    caja.hidden = false;
+    caja.querySelector('h2').textContent =
+      `¿Cómo te fue la semana ${data.pendiente.semana}?`;
+  }
+}
+
+function mostrarDia(i) {
+  const dia = window._dias[i];
+  document.getElementById('dias').innerHTML = `
+    <div class="dia-titulo">
+      <h3>${dia.titulo}</h3>
+      <p class="sub">${dia.nota}</p>
+    </div>
+    ${dia.ejercicios.map(renderEjercicio).join('')}`;
+}
+
+async function cargar() {
+  try {
+    const data = await api('/api/rutina/actual');
+    document.getElementById('cargando').hidden = true;
+    document.getElementById('contenido').hidden = false;
+    const d = data.rutina.datos;
+    document.getElementById('sub-semana').textContent =
+      `Semana ${d.semana} · ${d.onda} · cambia sola cada 7 días`;
+    render(data);
+    if (data.nueva) {
+      document.getElementById('avisos').insertAdjacentHTML('afterbegin',
+        '<div class="aviso aviso-ok">✨ Se generó tu rutina nueva de esta semana automáticamente.</div>');
+    }
+  } catch (err) {
+    if (err.message.includes('ficha')) { location.href = '/ficha'; return; }
+    document.getElementById('cargando').innerHTML =
+      `<p class="error">${err.message}</p>`;
+  }
+}
+
+// ---- RPE chips ----
+const rpeCont = document.getElementById('rpe');
+for (let i = 1; i <= 10; i++) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'rpe-btn'; b.textContent = i; b.dataset.v = i;
+  b.addEventListener('click', () => {
+    rpeCont.querySelectorAll('.rpe-btn').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+  });
+  rpeCont.appendChild(b);
+}
+document.getElementById('pct').addEventListener('input', e => {
+  document.getElementById('pct-valor').textContent = e.target.value + '%';
+});
+
+document.getElementById('btn-feedback').addEventListener('click', async () => {
+  const sel = rpeCont.querySelector('.rpe-btn.sel');
+  if (!sel) { alert('Elegí qué tan dura estuvo (1 a 10).'); return; }
+  try {
+    await api('/api/rutina/feedback', {
+      rpe: sel.dataset.v,
+      completado: document.getElementById('pct').value,
+      comentarios: document.getElementById('fb-comentarios').value
+    });
+    document.getElementById('caja-feedback').hidden = true;
+    document.getElementById('avisos').insertAdjacentHTML('afterbegin',
+      '<div class="aviso aviso-ok">💪 Gracias. La próxima rutina va a usar este feedback.</div>');
+  } catch (err) { alert(err.message); }
+});
+
+document.getElementById('btn-regenerar').addEventListener('click', async () => {
+  if (!confirm('Se genera otra rutina para esta misma semana. ¿Seguro?')) return;
+  try {
+    const data = await api('/api/rutina/regenerar', {});
+    render(data);
+    document.getElementById('avisos').insertAdjacentHTML('afterbegin',
+      '<div class="aviso aviso-ok">🔄 Rutina nueva generada.</div>');
+  } catch (err) { alert(err.message); }
+});
+
+// ---- Chat con la IA ----
+const chat = document.getElementById('chat');
+function agregarMsg(texto, quien) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (quien === 'yo' ? 'chat-yo' : 'chat-ia');
+  div.textContent = texto;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+document.getElementById('form-chat').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = document.getElementById('chat-pregunta');
+  const pregunta = input.value.trim();
+  if (pregunta.length < 3) return;
+  input.value = '';
+  agregarMsg(pregunta, 'yo');
+  const btn = document.getElementById('chat-enviar');
+  btn.disabled = true;
+  btn.textContent = 'Pensando…';
+  const estado = document.getElementById('chat-estado');
+  estado.textContent = '';
+  try {
+    const data = await api('/api/ia/consulta', { pregunta });
+    agregarMsg(data.respuesta, 'ia');
+    if (!data.es_ia) {
+      estado.textContent = data.ia_activa
+        ? 'La IA no respondió; probá de nuevo en unos segundos.'
+        : 'La IA está desconectada (falta la clave GEMINI_API_KEY en el servidor).';
+    }
+  } catch (err) {
+    agregarMsg('Ocurrió un error: ' + err.message, 'ia');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Preguntar';
+  }
+});
+
+cargar();
+</script>
+{% endblock %}

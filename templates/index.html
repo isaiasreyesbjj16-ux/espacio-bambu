@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titulo %}Rutinas automáticas{% endblock %}
+{% block contenido %}
+
+<section class="hero">
+  <div class="hero-texto">
+    <h1>Tu rutina <span class="verde">cambia sola</span> cada semana.</h1>
+    <p class="sub">
+      Contanos tu peso, tu objetivo y cómo entrenás. La app arma tu rutina,
+      la cambia automáticamente todas las semanas y te muestra un video
+      tutorial de YouTube de cada ejercicio.
+    </p>
+    <div class="botones">
+      <a class="btn btn-primario" href="{{ url_for('pagina_registro') }}">Crear cuenta gratis</a>
+      <button class="btn btn-secundario" id="btn-demo">Ver una demo</button>
+    </div>
+
+    <div class="login-caja">
+      <h3>Ya tengo cuenta</h3>
+      <form id="form-login">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-pass" placeholder="Contraseña" required>
+        <button class="btn btn-primario" type="submit">Entrar</button>
+        <p class="error" id="login-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="hero-cards">
+    <div class="card-mini">
+      <div class="paso">1</div>
+      <h4>Te registrás</h4>
+      <p>Peso, edad, objetivo (fuerza, muscular, bajar grasa o <b>acompañar el jiu jitsu</b>), días y equipamiento.</p>
+    </div>
+    <div class="card-mini">
+      <div class="paso">2</div>
+      <h4>Se arma sola</h4>
+      <p>La app elige ejercicios, series, repeticiones y descansos según tu ficha y tu historial.</p>
+    </div>
+    <div class="card-mini">
+      <div class="paso">3</div>
+      <h4>Cambia cada semana</h4>
+      <p>Cada 7 días llega una rutina nueva con progresión, y un video de YouTube por ejercicio.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pasos">
+  <h2>¿Cómo funciona?</h2>
+  <div class="pasos-grid">
+    <div><span class="n">1</span><p>Completás tu ficha: peso, objetivo, molestias y días disponibles.</p></div>
+    <div><span class="n">2</span><p>Recibís tu primera rutina con videos de YouTube para cada ejercicio.</p></div>
+    <div><span class="n">3</span><p>Marcaste qué tan dura estuvo (RPE) y cuánto hiciste.</p></div>
+    <div><span class="n">4</span><p>La semana siguiente la rutina cambia sola y ajusta las cargas.</p></div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+$('#form-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#login-error').textContent = '';
+  try {
+    await api('/api/login', {
+      email: $('#login-email').value,
+      password: $('#login-pass').value
+    });
+    location.href = '/panel';
+  } catch (err) {
+    $('#login-error').textContent = err.message;
+  }
+});
+
+$('#btn-demo').addEventListener('click', async () => {
+  try {
+    await api('/api/demo', {});
+    location.href = '/panel';
+  } catch (err) {
+    alert(err.message);
+  }
+});
+</script>
+{% endblock %}

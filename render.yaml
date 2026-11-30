@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: espacio-bambu
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 1 --threads 4 --timeout 120 --access-logfile -
+    healthCheckPath: /
+    envVars:
+      - key: DB_MODE
+        value: postgres
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash

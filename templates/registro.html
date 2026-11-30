@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+
+<div class="form-pagina">
+  <div class="form-caja">
+    <h1>Crear cuenta</h1>
+    <p class="sub">Paso 1 de 2 · Después completás tu ficha</p>
+    <form id="form-registro">
+      <label>Nombre y apellido
+        <input type="text" id="reg-nombre" placeholder="Ej: Juan Pérez" required>
+      </label>
+      <label>Email
+        <input type="email" id="reg-email" placeholder="tu@email.com" required>
+      </label>
+      <label>Contraseña
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" required>
+      </label>
+      <p class="error" id="reg-error"></p>
+      <button class="btn btn-primario" type="submit">Continuar</button>
+    </form>
+    <p class="pie-formo">¿Ya tenés cuenta? <a href="{{ url_for('index') }}">Entrar</a></p>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+$('#form-registro').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#reg-error').textContent = '';
+  try {
+    await api('/api/registro', {
+      nombre: $('#reg-nombre').value,
+      email: $('#reg-email').value,
+      password: $('#reg-pass').value
+    });
+    location.href = '/ficha';
+  } catch (err) {
+    $('#reg-error').textContent = err.message;
+  }
+});
+</script>
+{% endblock %}

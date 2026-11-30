@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block titulo %}Mi ficha{% endblock %}
+{% block contenido %}
+
+<div class="form-pagina ancho">
+  <div class="form-caja">
+    <h1>{{ 'Actualizá tu ficha' if ficha else 'Contanos sobre vos' }}</h1>
+    <p class="sub">Paso 2 de 2 · Con esto la app arma y cambia tu rutina cada semana</p>
+
+    <form id="form-ficha">
+      <div class="fila">
+        <label>Peso (kg)
+          <input type="number" id="f-peso" step="0.1" min="20" max="400"
+                 placeholder="Ej: 78" value="{{ ficha['peso'] if ficha else '' }}" required>
+        </label>
+        <label>Edad
+          <input type="number" id="f-edad" min="12" max="99"
+                 placeholder="Ej: 30" value="{{ ficha['edad'] if ficha else '' }}">
+        </label>
+        <label>Altura (cm)
+          <input type="number" id="f-altura" min="100" max="230"
+                 placeholder="Ej: 175" value="{{ ficha['altura'] if ficha else '' }}">
+        </label>
+      </div>
+
+      <label>¿Qué querés lograr?
+        <select id="f-objetivo" required>
+          <option value="">Elegí una opción…</option>
+          <option value="fuerza" {{ 'selected' if ficha and ficha['objetivo']=='fuerza' }}>Ganar fuerza</option>
+          <option value="hipertrofia" {{ 'selected' if ficha and ficha['objetivo']=='hipertrofia' }}>Ganar músculo (hipertrofia)</option>
+          <option value="grasa" {{ 'selected' if ficha and ficha['objetivo']=='grasa' }}>Bajar de peso / grasa</option>
+          <option value="jiu_jitsu" {{ 'selected' if ficha and ficha['objetivo']=='jiu_jitsu' }}>Acompañar el jiu jitsu (rendimiento)</option>
+          <option value="movilidad" {{ 'selected' if ficha and ficha['objetivo']=='movilidad' }}>Movilidad y salud general</option>
+        </select>
+      </label>
+
+      <label>¿Para qué entrenás? (opcional)
+        <textarea id="f-comentario" rows="2"
+          placeholder="Ej: Acompañar el jiu jitsu, aguantar el rolling, subir de categoría…">{{ ficha['comentario'] if ficha else '' }}</textarea>
+      </label>
+
+      <label>Nivel de entrenamiento
+        <select id="f-nivel">
+          <option value="inicio" {{ 'selected' if ficha and ficha['nivel']=='inicio' }}>Principiante (arranco o hace poco)</option>
+          <option value="intermedio" {{ 'selected' if ficha and ficha['nivel']=='intermedio' }}>Intermedio (entreno hace un tiempo)</option>
+          <option value="avanzado" {{ 'selected' if ficha and ficha['nivel']=='avanzado' }}>Avanzado</option>
+        </select>
+      </label>
+
+      <fieldset>
+        <legend>¿Qué días podés entrenar?</legend>
+        <div class="chips" id="chips-dias">
+          {% for cod, nombre in [('lun','Lunes'),('mar','Martes'),('mie','Miércoles'),('jue','Jueves'),('vie','Viernes'),('sab','Sábado')] %}
+          <label class="chip">
+            <input type="checkbox" value="{{ cod }}"
+                   {{ 'checked' if ficha and cod in ficha['dias'] else '' }}>
+            <span>{{ nombre }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>¿Con qué entrenás?</legend>
+        <div class="chips" id="chips-equipo">
+          {% for cod, nombre in [('barra','Barra / rack'),('mancuernas','Mancuernas'),('kettlebell','Kettlebells'),('maquina','Máquinas'),('polea','Poleas / cables'),('banda','Bandas elásticas'),('peso_corporal','Solo peso corporal')] %}
+          <label class="chip">
+            <input type="checkbox" value="{{ cod }}"
+                   {{ 'checked' if ficha and cod in ficha['equipo'] else '' }}>
+            <span>{{ nombre }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>¿Tenés alguna molestia o lesión?</legend>
+        <div class="chips" id="chips-molestias">
+          <label class="chip chip-ok">
+            <input type="checkbox" value="ninguna" id="chip-sin-molestias"
+                   {{ 'checked' if ficha and not ficha['molestias'] else '' }}>
+            <span>Ninguna</span>
+          </label>
+          {% for cod, nombre in [('rodilla','Rodilla'),('hombro','Hombro'),('espalda','Espalda baja'),('cuello','Cuello')] %}
+          <label class="chip">
+            <input type="checkbox" value="{{ cod }}"
+                   {{ 'checked' if ficha and cod in ficha['molestias'] else '' }}>
+            <span>{{ nombre }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="ayuda">La app evita ejercicios que empeoren esas molestias. Si sentís dolor, pará y consultá con un profesional.</p>
+      </fieldset>
+
+      <p class="error" id="ficha-error"></p>
+      <button class="btn btn-primario btn-grande" type="submit">
+        {{ 'Guardar y ver mi rutina' if ficha else 'Crear mi rutina' }}
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+// "Ninguna" deselecciona el resto y viceversa
+const chipSin = document.getElementById('chip-sin-molestias');
+chipSin.addEventListener('change', () => {
+  if (chipSin.checked) {
+    document.querySelectorAll('#chips-molestias input:not(#chip-sin-molestias)')
+      .forEach(c => c.checked = false);
+  }
+});
+document.querySelectorAll('#chips-molestias input:not(#chip-sin-molestias)')
+  .forEach(c => c.addEventListener('change', () => {
+    if (c.checked) chipSin.checked = false;
+    const alguno = [...document.querySelectorAll('#chips-molestias input')].some(x => x.checked);
+    if (!alguno) chipSin.checked = true;
+  }));
+
+const seleccionados = id => [...document.querySelectorAll('#' + id + ' input:checked')].map(c => c.value);
+
+$('#form-ficha').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#ficha-error').textContent = '';
+  try {
+    await api('/api/ficha', {
+      peso: $('#f-peso').value,
+      edad: $('#f-edad').value,
+      altura: $('#f-altura').value,
+      objetivo: $('#f-objetivo').value,
+      comentario: $('#f-comentario').value,
+      nivel: $('#f-nivel').value,
+      dias: seleccionados('chips-dias'),
+      equipo: seleccionados('chips-equipo'),
+      molestias: seleccionados('chips-molestias')
+    });
+    location.href = '/panel';
+  } catch (err) {
+    $('#ficha-error').textContent = err.message;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Rutina semana {{ rutina['semana'] }}{% endblock %}
+{% block contenido %}
+
+<div class="panel-top">
+  <div>
+    <h1>Rutina · semana {{ rutina['semana'] }}</h1>
+    <p class="sub">Generada el {{ rutina['fecha_generada'][:10] }}</p>
+  </div>
+  <a class="btn btn-secundario" href="{{ url_for('pagina_historial') }}">← Volver al historial</a>
+</div>
+
+{% set d = rutina['datos'] %}
+<section class="card">
+  <span class="badge">{{ d['onda'] }}</span>
+  <p class="sub">{{ d['objetivo'] }} · semana del {{ d['lunes'] }}</p>
+
+  {% for dia in d['dias'] %}
+  <div class="dia-titulo">
+    <h3>{{ dia['titulo'] }}</h3>
+    <p class="sub">{{ dia['nota'] }}</p>
+  </div>
+  {% for e in dia['ejercicios'] %}
+  <article class="ejercicio">
+    <div class="ej-info">
+      <h4>{{ e['nombre'] }}</h4>
+      <div class="ej-tags">
+        <span class="tag">{{ e['series'] }} × {{ e['reps'] }}</span>
+        <span class="tag">Descanso {{ e['descanso'] }}s</span>
+        <span class="tag">Técnica {{ e['tecnica'] }}</span>
+        {% if e.get('carga_texto') %}
+        <span class="tag tag-peso">⚖️ {{ e['carga_texto'] }}</span>
+        {% elif e.get('carga') %}
+        <span class="tag tag-peso">⚖️ {{ e['carga'] }} kg</span>
+        {% endif %}
+        <span class="tag tag-suave">{{ e['musculo'] }}</span>
+      </div>
+    </div>
+    <details class="video">
+      <summary>▶ Ver tutorial</summary>
+      <div class="video-wrap">
+        {% if e['video'] %}
+        <iframe src="https://www.youtube-nocookie.com/embed/{{ e['video'] }}?rel=0"
+                title="Tutorial: {{ e['nombre'] }}" loading="lazy" allowfullscreen></iframe>
+        {% else %}
+        <a class="video-link" target="_blank" rel="noopener"
+           href="https://www.youtube.com/results?search_query={{ (e['nombre'] ~ ' tecnica') | urlencode }}">
+           Buscar «{{ e['nombre'] }}» en YouTube ↗</a>
+        {% endif %}
+      </div>
+    </details>
+  </article>
+  {% endfor %}
+  {% endfor %}
+</section>
+
+{% endblock %}

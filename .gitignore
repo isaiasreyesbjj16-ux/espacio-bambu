@@ -1,0 +1,7 @@
+# datos locales: nunca subir
+bambu.db
+bambu.db-journal
+.secret_key
+.gemini_key
+__pycache__/
+*.pyc

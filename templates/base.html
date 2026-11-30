@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Espacio Bambú{% endblock %} · Espacio Bambú</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="{{ url_for('index') }}">
+    <svg viewBox="0 0 40 40" class="logo-bambu" aria-hidden="true">
+      <rect x="14" y="6" width="7" height="28" rx="3" fill="#3ddc84"/>
+      <rect x="23" y="12" width="6" height="22" rx="3" fill="#2bbf6f"/>
+      <path d="M14 16 L4 12 L12 20 Z" fill="#3ddc84"/>
+      <path d="M29 24 L38 20 L31 28 Z" fill="#2bbf6f"/>
+      <path d="M14 9 L7 4 L13 13 Z" fill="#57e69b"/>
+    </svg>
+    <span>ESPACIO <b>BAMBÚ</b></span>
+  </a>
+  <nav>
+    {% if session.get('uid') %}
+      <a href="{{ url_for('panel') }}">Mi rutina</a>
+      <a href="{{ url_for('pagina_historial') }}">Historial</a>
+      <a href="{{ url_for('pagina_ficha') }}">Mi ficha</a>
+      <a href="#" id="btn-logout">Salir</a>
+    {% else %}
+      <a href="{{ url_for('pagina_registro') }}">Crear cuenta</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="contenedor">
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <span>ESPACIO BAMBU · Centro de Educación del Movimiento</span>
+  <span class="pie-chico">Las rutinas son orientativas y no reemplazan la evaluación de un profesional.</span>
+</footer>
+
+<script>
+async function api(url, data) {
+  const opts = data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {};
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+const $ = s => document.querySelector(s);
+
+const logout = document.getElementById('btn-logout');
+if (logout) logout.addEventListener('click', async e => {
+  e.preventDefault();
+  await api('/api/logout', {});
+  location.href = '/';
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
