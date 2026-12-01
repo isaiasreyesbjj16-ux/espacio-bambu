@@ -13,11 +13,16 @@ molestias) y la app le arma **una rutina nueva cada semana, sola**, con:
 - 🩹 **Filtro de molestias**: chips + **campo de texto libre** ("me duele la
   rodilla al bajar escaleras") que la app traduce a las categorías que filtran
 - 🥋 **Objetivo jiu jitsu**: prioriza agarre, cadera y cuello
-- 🏋️ **74 ejercicios** con 11 tipos de equipamiento: barra, mancuernas,
-  kettlebells, **clavas con peso**, máquinas, poleas, **TRX**,
-  **balón medicinal**, **cajón plyométrico**, bandas y peso corporal
-- 📦 **Press de pecho**: 10 variantes (banca barra/mancuernas, inclinado,
-  declinado, aperturas, máquina, polea, TRX, fondos…)
+- 🏋️ **69 ejercicios activos** con el equipamiento que realmente hay en el gym
+  (según el reel de Espacio Bambú): barra olímpica, barra EZ, trap bar,
+  mancuernas, clavas, torre de poleas, TRX, espaldera, balón medicinal,
+  cajón pliométrico, soga, bolsa de boxeo, bandas y peso corporal
+- 🚫 **Sin máquinas guiadas ni kettlebells**: no están en el gimnasio, así que
+  el motor nunca las ofrece (las fichas viejas se limpian solas)
+- 🎥 Cada tutorial dice **quién lo explica**, con link al canal del referente
+  (Jeff Nippard, Layne Norton, Joshua Settlage, Phil Daru, Bill Campbell, etc.).
+  Si el experto no tiene video del ejercicio, se conserva el tutorial genérico
+  sin atribuirlo falsamente.
 
 ## Correr en tu PC
 
@@ -61,12 +66,17 @@ Los archivos de la PWA son:
 ## Actualizar los videos de YouTube
 
 ```bash
-python buscar_videos.py            # busca los que faltan
-python buscar_videos.py --forzar   # vuelve a buscar todos
+python buscar_videos.py                     # videos genéricos, los que faltan
+python buscar_videos_expertos.py            # tutoriales de los 10 referentes
+python buscar_videos_expertos.py --forzar   # vuelve a buscar todos
+python buscar_videos_expertos.py --no-compartir  # solo el referente asignado
 ```
 
-Guarda los IDs en `videos.json`. Si un ejercicio queda sin video, la app muestra
-un link de búsqueda como respaldo.
+`expertos.json` tiene los 10 canales y `mapeo_ejercicios.json` dice qué
+referente explica cada ejercicio. El buscador valida que el título coincida con
+el ejercicio y que un mismo video no se reparta entre dos ejercicios. Guarda
+todo en `videos.json`. Si no hay video compatible, mantiene el anterior como
+respaldo (sin autor); si no hay ninguno, la app muestra un link de búsqueda.
 
 ## Publicar en Render (la nube)
 
@@ -95,7 +105,7 @@ Localmente también podés crear un archivo `.gemini_key` con la clave adentro
 
 ## Cómo decide los ejercicios y pesos
 
-`motor.py` (el "cómo") + `ejercicios.py` (la biblioteca de 74 ejercicios):
+`motor.py` (el "cómo") + `ejercicios.py` (biblioteca con 69 ejercicios activos):
 
 1. Filtra por equipamiento disponible, nivel y molestias marcadas.
 2. Arma los días según los elegidos (full/upper/lower/push/pull…).
@@ -116,9 +126,12 @@ Localmente también podés crear un archivo `.gemini_key` con la clave adentro
 |---|---|
 | `app.py` | Servidor Flask + API |
 | `motor.py` | Generador de rutinas y cargas |
-| `ejercicios.py` | Biblioteca de ejercicios |
+| `ejercicios.py` | Biblioteca de ejercicios y equipamiento real |
 | `ia.py` | Integración con Gemini (con respaldo) |
-| `buscar_videos.py` | Busca tutoriales en YouTube |
-| `videos.json` | Videos encontrados por ejercicio |
+| `buscar_videos.py` | Busca tutoriales genéricos en YouTube |
+| `buscar_videos_expertos.py` | Busca tutoriales en los canales de los referentes |
+| `expertos.json` | Los 10 referentes y sus canales |
+| `mapeo_ejercicios.json` | Qué referente explica cada ejercicio |
+| `videos.json` | Videos y autores por ejercicio |
 | `wsgi.py` | Entrada para gunicorn (Render) |
 | `dbadapter.py` | SQLite local / Postgres en la nube |

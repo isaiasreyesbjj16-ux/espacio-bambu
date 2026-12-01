@@ -172,6 +172,13 @@ def leer_ficha(uid):
     f = dict(row)
     for k in ("dias", "equipo", "molestias"):
         f[k] = json.loads(f[k] or "[]")
+    # Fichas guardadas antes del relevamiento del gimnasio pueden pedir
+    # maquinas o kettlebells que no estan: se descartan para que el motor
+    # nunca ofrezca ejercicios que no se pueden hacer ahi.
+    permitidos = {x[0] for x in EQUIPAMIENTO}
+    f["equipo"] = [x for x in f["equipo"] if x in permitidos]
+    if not f["equipo"]:
+        f["equipo"] = ["peso_corporal"]
     f["molestias_texto"] = f.get("molestias_texto") or ""
     return f
 
@@ -423,8 +430,13 @@ def _adjuntar_videos(r):
     for dia in r["datos"]["dias"]:
         for e in dia["ejercicios"]:
             entrada = videos.get(e["id"])
-            # videos.json guarda {"video": "...", "titulo": "..."}
+            # videos.json guarda {"video", "titulo", "autor", "autor_url", "experto"}
             e["video"] = entrada.get("video") if isinstance(entrada, dict) else entrada
+            if isinstance(entrada, dict):
+                e["video_titulo"] = entrada.get("titulo")
+                e["video_autor"] = entrada.get("autor")
+                e["video_autor_url"] = entrada.get("autor_url")
+                e["video_experto"] = entrada.get("experto")
 
 
 def _feedback_pendiente(uid):

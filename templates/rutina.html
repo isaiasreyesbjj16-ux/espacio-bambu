@@ -37,7 +37,7 @@
       </div>
     </div>
     <details class="video">
-      <summary>▶ Ver tutorial</summary>
+      <summary>Ver tutorial{% if e.get('video_autor') %} · explicado por {{ e['video_autor'] }}{% endif %}</summary>
       <div class="video-wrap">
         {% if e['video'] %}
         <iframe src="https://www.youtube-nocookie.com/embed/{{ e['video'] }}?rel=0"
@@ -48,6 +48,14 @@
            Buscar «{{ e['nombre'] }}» en YouTube ↗</a>
         {% endif %}
       </div>
+      {% if e.get('video_titulo') or e.get('video_autor_url') %}
+      <div class="video-fuente">
+        {% if e.get('video_titulo') %}<span class="video-titulo">{{ e['video_titulo'] }}</span>{% endif %}
+        {% if e.get('video_autor_url') %}
+        <a href="{{ e['video_autor_url'] }}" target="_blank" rel="noopener">Ver canal ↗</a>
+        {% endif %}
+      </div>
+      {% endif %}
     </details>
   </article>
   {% endfor %}

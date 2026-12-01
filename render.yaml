@@ -9,6 +9,7 @@ services:
     name: espacio-bambu
     runtime: python
     plan: free
+    autoDeploy: true
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn wsgi:app --workers 1 --threads 4 --timeout 120 --access-logfile -
     healthCheckPath: /

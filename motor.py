@@ -28,7 +28,7 @@ import random
 import unicodedata
 from datetime import date, timedelta
 
-from ejercicios import EJERCICIOS, POR_ID
+from ejercicios import EJERCICIOS, POR_ID, RETIRADOS
 
 # ---------------------------------------------------------------------------
 # Distribuciones por patron de movimiento segun el tipo de dia
@@ -42,7 +42,7 @@ DIA_TIPOS = {
     "upper": {
         "nombre": "Tren superior",
         "patrones": ["empuje_h", "traccion_v", "empuje_v", "traccion_h", "core"],
-        "extra": ["movilidad"],
+        "extra": ["movilidad", "brazos"],
     },
     "lower": {
         "nombre": "Tren inferior",
@@ -51,7 +51,7 @@ DIA_TIPOS = {
     },
     "push": {
         "nombre": "Empuje (push)",
-        "patrones": ["empuje_h", "empuje_v", "traccion_h"],
+        "patrones": ["empuje_h", "empuje_v", "traccion_h", "brazos"],
         "extra": ["core"],
     },
     "pull": {
@@ -135,7 +135,8 @@ CARGAS_BASE = {
     "sentadilla_goblet": (0.25, "mano"),
     "farmer_curl_mancuernas": (0.20, "mano"),
     "caminata_farmer": (0.35, "mano"),
-    "swing_kettlebell": (0.20, "mano"),
+    "swing_kettlebell": (0.20, "mano"),  # retirado, se mantiene para historial
+    "swing_mancuerna": (0.20, "mano"),
     # --- maquinas y poleas (stack / carga de la maquina) ---
     "pecho_maquina": (0.50, "stack"),
     "hombro_maquina": (0.40, "stack"),
@@ -169,6 +170,10 @@ CARGAS_BASE = {
     "press_banca_inclinado_barra": (0.60, "barra"),
     "press_declinado_mancuernas": (0.22, "mano"),
     "aperturas_mancuernas_banca": (0.15, "mano"),
+    # equipamiento del reel
+    "peso_muerto_trap_bar": (1.00, "barra"),
+    "curl_banca_ez": (0.30, "barra"),
+    "gemelos_mancuernas": (0.20, "mano"),
     # TRX y cajon: con el propio peso del cuerpo (sin carga externa)
 }
 
@@ -206,6 +211,8 @@ def _pool(equipo, nivel, lesionadas, objetivo):
     """Ejercicios disponibles para este alumno."""
     pool = []
     for e in EJERCICIOS:
+        if e["id"] in RETIRADOS:
+            continue
         if set(e["evita"]) & set(lesionadas):
             continue
         eq = set(e["equipo"])
@@ -218,7 +225,8 @@ def _pool(equipo, nivel, lesionadas, objetivo):
         pool.append(e)
     # en movilidad pura siempre queda algo aunque el equipo sea minimo
     if not pool:
-        pool = [e for e in EJERCICIOS if e["nivel"] == "inicio" and not e["evita"]]
+        pool = [e for e in EJERCICIOS
+                if e["id"] not in RETIRADOS and e["nivel"] == "inicio" and not e["evita"]]
     return pool
 
 

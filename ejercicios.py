@@ -91,8 +91,8 @@ EJERCICIOS = [
     dict(id="sentadilla_barra", nombre="Sentadilla con barra", patron="sentadilla",
          equipo=["barra"], nivel="intermedio", musculo="pierna",
          q="sentadilla con barra tecnica correcta", evita=["rodilla"]),
-    dict(id="sentadilla_goblet", nombre="Sentadilla goblet (mancuerna/kettlebell)", patron="sentadilla",
-         equipo=["mancuernas", "kettlebell"], nivel="inicio", musculo="pierna",
+    dict(id="sentadilla_goblet", nombre="Sentadilla goblet con mancuerna", patron="sentadilla",
+         equipo=["mancuernas"], nivel="inicio", musculo="pierna",
          q="sentadilla goblet con mancuerna tecnica", evita=[]),
     dict(id="sentadilla_maquina", nombre="Sentadilla en maquina (smith o hack)", patron="sentadilla",
          equipo=["maquina"], nivel="inicio", musculo="pierna",
@@ -140,9 +140,9 @@ EJERCICIOS = [
     dict(id="extension_cuadriceps", nombre="Extension de cuadriceps", patron="isquios",
          equipo=["maquina"], nivel="inicio", musculo="pierna",
          q="extension de cuadriceps en maquina tecnica", evita=["rodilla"]),
-    dict(id="gemelos_pie", nombre="Gemelos de pie", patron="gemelos",
-         equipo=["maquina", "peso_corporal"], nivel="inicio", musculo="gemelo",
-         q="gemelos de pie en maquina tecnica", evita=[]),
+    dict(id="gemelos_pie", nombre="Gemelos de pie sin maquina", patron="gemelos",
+         equipo=["peso_corporal"], nivel="inicio", musculo="gemelo",
+         q="gemelos de pie sin maquina tecnica", evita=[]),
     dict(id="gemelos_sentado", nombre="Gemelos sentado", patron="gemelos",
          equipo=["maquina"], nivel="inicio", musculo="gemelo",
          q="gemelos sentado en maquina tecnica", evita=[]),
@@ -172,7 +172,7 @@ EJERCICIOS = [
 
     # ---------------- AGARRE / JIU JITSU ----------------
     dict(id="caminata_farmer", nombre="Caminata del farmer (pesa pesada)", patron="agarre",
-         equipo=["mancuernas", "kettlebell"], nivel="inicio", musculo="agarre",
+         equipo=["mancuernas"], nivel="inicio", musculo="agarre",
          q="farmer walk caminata del agricultor tecnica", evita=["muneca"]),
     dict(id="agarre_toalla_barra", nombre="Colgarse de la barra con toalla", patron="agarre",
          equipo=["barra", "peso_corporal"], nivel="intermedio", musculo="agarre",
@@ -274,22 +274,61 @@ EJERCICIOS = [
     dict(id="press_polea_alta", nombre="Press de pecho en polea alta", patron="empuje_h",
          equipo=["polea"], nivel="inicio", musculo="pecho",
          q="press de pecho en polea alta tecnica", evita=[]),
+
+    # ---------------- EQUIPAMIENTO REAL DEL REEL ----------------
+    dict(id="peso_muerto_trap_bar", nombre="Peso muerto con trap bar", patron="bisagra",
+         equipo=["trap_bar"], nivel="intermedio", musculo="espalda",
+         q="trap bar deadlift tecnica", evita=["espalda"]),
+    dict(id="curl_banca_ez", nombre="Curl de brazos con barra EZ", patron="brazos",
+         equipo=["barra_ez"], nivel="inicio", musculo="brazos",
+         q="curl con barra ez tecnica brazos", evita=["muneca"]),
+    dict(id="dominadas_asistidas_banda", nombre="Dominadas asistidas con banda", patron="traccion_v",
+         equipo=["banda", "barra"], nivel="inicio", musculo="espalda",
+         q="dominadas asistidas con banda elastica tecnica", evita=["hombro"]),
+    dict(id="soga_batalla", nombre="Soga de batalla (battle rope)", patron="potencia",
+         equipo=["soga"], nivel="inicio", musculo="core",
+         q="battle rope waves tecnica", evita=["espalda"]),
+    dict(id="elevacion_piernas_espaldera", nombre="Elevacion de piernas en espaldera", patron="core",
+         equipo=["espaldera"], nivel="inicio", musculo="core",
+         q="elevacion de piernas colgado espaldera tecnica", evita=[]),
+    dict(id="bolsa_golpes", nombre="Golpes a bolsa de boxeo", patron="potencia",
+         equipo=["bolsa"], nivel="inicio", musculo="core",
+         q="boxeo bolsa de golpes tecnica combinaciones", evita=["muneca"]),
+    dict(id="gemelos_mancuernas", nombre="Gemelos con mancuernas", patron="gemelos",
+         equipo=["mancuernas"], nivel="inicio", musculo="gemelo",
+         q="gemelos con mancuernas de pie tecnica", evita=[]),
+    dict(id="swing_mancuerna", nombre="Swing con mancuerna", patron="potencia",
+         equipo=["mancuernas"], nivel="intermedio", musculo="gluteo",
+         q="swing con mancuerna tecnica cadera", evita=["espalda"]),
 ]
 
 # indice por id
 POR_ID = {e["id"]: e for e in EJERCICIOS}
 
-# valores de equipamiento aceptados en la ficha
+# Ejercicios que NO se ofrecen mas: el reel del gimnasio muestra que no hay
+# maquinas guiadas con placas ni kettlebells. Se mantienen en POR_ID para que
+# las rutinas guardadas con anterioridad sigan mostrando su nombre.
+RETIRADOS = {
+    "pecho_maquina", "hombro_maquina", "remo_maquina", "remo_vertical_maquina",
+    "dominadas_asistidas", "sentadilla_maquina", "prensa_pies",
+    "curl_femoral", "curl_femoral_pie", "extension_cuadriceps",
+    "gemelos_sentado", "crunch_maquina", "swing_kettlebell",
+}
+
+# valores de equipamiento aceptados en la ficha (segun el reel del gimnasio)
 EQUIPAMIENTO = [
     ("barra", "Barra / rack"),
+    ("barra_ez", "Barra EZ / W"),
+    ("trap_bar", "Trap bar / hexagonal"),
     ("mancuernas", "Mancuernas"),
-    ("kettlebell", "Kettlebells"),
     ("clavas", "Clavas con peso"),
-    ("maquina", "Maquinas"),
-    ("polea", "Poleas / cables"),
+    ("polea", "Torre de poleas / cables"),
     ("trx", "TRX / suspension"),
+    ("espaldera", "Espaldera / rig"),
     ("balon", "Balon medicinal"),
     ("cajon", "Cajon plyometrico"),
+    ("soga", "Soga de batalla"),
+    ("bolsa", "Bolsa de boxeo"),
     ("banda", "Bandas elasticas"),
     ("peso_corporal", "Solo peso corporal"),
 ]

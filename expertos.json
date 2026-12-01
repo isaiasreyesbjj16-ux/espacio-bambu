@@ -1,0 +1,102 @@
+[
+  {
+    "id": "joshua_settlage",
+    "nombre": "Joshua Settlage",
+    "area": "Preparación física para BJJ",
+    "url": "https://www.youtube.com/@joshuasettlage",
+    "busqueda": "Joshua Settlage",
+    "busqueda_en": "Joshua Settlage jiu jitsu strength",
+    "canales": ["Joshua Settlage", "Joshua Settlage BJJ"],
+    "por_que": "CSCS; más de una década de preparación física específica para grappling"
+  },
+  {
+    "id": "conor_mccabe",
+    "nombre": "Conor McCabe",
+    "area": "Fuerza específica para BJJ",
+    "url": "https://www.youtube.com/@grapplingstrengthcoach",
+    "busqueda": "Conor McCabe grappling strength",
+    "busqueda_en": "Conor McCabe BJJ strength",
+    "canales": ["Conor McCabe", "Grappling Strength Coach", "GrapplingStrengthCoach"],
+    "por_que": "Especialista en fuerza para grappling; entrena atletas de BJJ"
+  },
+  {
+    "id": "phil_daru",
+    "nombre": "Phil Daru",
+    "area": "S&C para deportes de combate",
+    "url": "https://www.youtube.com/@PhilDaruStrong",
+    "busqueda": "Phil Daru",
+    "busqueda_en": "Phil Daru strong combat athletes",
+    "canales": ["Phil Daru", "Phil Daru Strong"],
+    "por_que": "Coach de S&C en deportes de combate, con trabajo en el UFC Performance Institute"
+  },
+  {
+    "id": "bill_campbell",
+    "nombre": "Bill Campbell, PhD",
+    "area": "Bajar grasa con evidencia",
+    "url": "https://www.youtube.com/@billcampbellphd",
+    "busqueda": "Bill Campbell PhD",
+    "busqueda_en": "Bill Campbell exercise science fat loss",
+    "canales": ["Bill Campbell", "Bill Campbell PhD"],
+    "por_que": "Profesor de Ciencias del Ejercicio; director del Performance & Physique Enhancement Lab"
+  },
+  {
+    "id": "layne_norton",
+    "nombre": "Layne Norton, PhD",
+    "area": "Déficit calórico e hipertrofia",
+    "url": "https://www.youtube.com/@biolayne1",
+    "busqueda": "Layne Norton",
+    "busqueda_en": "BioLayne Norton squat science",
+    "canales": ["Layne Norton", "BioLayne", "biolayne"],
+    "por_que": "PhD en nutrición; culturista natural y powerlifter, divulgación evidence-based"
+  },
+  {
+    "id": "jeff_nippard",
+    "nombre": "Jeff Nippard",
+    "area": "Hipertrofia y técnica",
+    "url": "https://www.youtube.com/@JeffNippard",
+    "busqueda": "Jeff Nippard",
+    "busqueda_en": "Jeff Nippard technique tutorial",
+    "canales": ["Jeff Nippard", "Jeff Nippard Español", "Jeff Nippard Espanol"],
+    "por_que": "BSc en bioquímica; culturista natural profesional y powerlifter internacional"
+  },
+  {
+    "id": "mike_israetel",
+    "nombre": "Mike Israetel / RP",
+    "area": "Volumen e hipertrofia",
+    "url": "https://www.youtube.com/@RenaissancePeriodization",
+    "busqueda": "Mike Israetel Renaissance Periodization",
+    "busqueda_en": "Renaissance Periodization exercise technique",
+    "canales": ["Renaissance Periodization", "Mike Israetel", "RP Strength"],
+    "por_que": "PhD en fisiología del deporte; cofundador de Renaissance Periodization"
+  },
+  {
+    "id": "jeremy_ethier",
+    "nombre": "Jeremy Ethier",
+    "area": "Hipertrofia para principiantes",
+    "url": "https://www.youtube.com/@JeremyEthier",
+    "busqueda": "Jeremy Ethier",
+    "busqueda_en": "Built With Science Jeremy Ethier exercise",
+    "canales": ["Jeremy Ethier", "Built With Science", "BuiltWithScience"],
+    "por_que": "Graduado en kinesiología; certificaciones NASM/FMS; explicaciones paso a paso"
+  },
+  {
+    "id": "aaron_horschig",
+    "nombre": "Aaron Horschig, DPT",
+    "area": "Técnica sin dolor y movilidad",
+    "url": "https://www.youtube.com/@SquatUniversity",
+    "busqueda": "Aaron Horschig Squat University",
+    "busqueda_en": "Squat University mobility tutorial",
+    "canales": ["Squat University", "Aaron Horschig", "SquatUniversity"],
+    "por_que": "Fisioterapeuta (DPT); autor de The Squat Bible y Rebuilding Milo"
+  },
+  {
+    "id": "kelly_starrett",
+    "nombre": "Kelly Starrett / The Ready State",
+    "area": "Movilidad y calidad de movimiento",
+    "url": "https://www.youtube.com/@TheReadyState",
+    "busqueda": "The Ready State Kelly Starrett",
+    "busqueda_en": "Kelly Starrett mobility",
+    "canales": ["The Ready State", "Kelly Starrett", "MobilityWOD"],
+    "por_que": "Cofundador de The Ready State (antes MobilityWOD); referente de movilidad"
+  }
+]
