@@ -323,6 +323,11 @@ def pagina_registro():
     return render_template("registro.html")
 
 
+@app.route("/tutorial")
+def pagina_tutorial_archivo():
+    return send_from_directory(BASE, "TUTORIAL.html")
+
+
 @app.route("/ficha")
 def pagina_ficha():
     u = requerir_login()
