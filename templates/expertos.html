@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Referentes{% endblock %}
+{% block contenido %}
+<h1>Referentes reconocidos</h1>
+<p class="muted">Los profesionales en los que nos basamos para los tutoriales y el consejo del entrenador.</p>
+
+{% for area, lista in grupos.items() %}
+  <h2 class="seccion">{{ area }}</h2>
+  <div class="lista-expertos">
+    {% for e in lista %}
+      <div class="tarjeta experto">
+        <div>
+          <strong>{{ e.nombre }}</strong>
+          <div class="muted">{{ e.por_que }}</div>
+        </div>
+        <div>
+          <a class="btn btn-secundario" href="{{ e.url }}" target="_blank" rel="noopener">Ver canal ↗</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}
+{% endblock %}

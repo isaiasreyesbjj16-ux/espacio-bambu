@@ -240,3 +240,9 @@ legend{font-size:.85rem;color:var(--verde);padding:0 .35rem}
   .feedback-fila{grid-template-columns:1fr}
   .estadisticas{width:100%;justify-content:space-around}
 }
+
+.lista-horarios,.lista-expertos{display:grid;gap:.6rem;margin-top:.6rem}
+.tarjeta.horario,.tarjeta.experto{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.form-inline{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.form-inline input,.form-inline select{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:8px;padding:.45rem .6rem}
+.admin-bloque{margin-top:1.4rem}

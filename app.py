@@ -366,6 +366,21 @@ def pagina_historial():
     return render_template("historial.html", rutinas=[dict(x) for x in filas])
 
 
+@app.route("/expertos")
+def pagina_expertos():
+    u = usuario_logueado()
+    try:
+        with open(os.path.join(BASE, "expertos.json"), encoding="utf-8") as f:
+            expertos = json.load(f)
+    except Exception:
+        expertos = []
+    # agrupar por area
+    grupos = {}
+    for e in expertos:
+        grupos.setdefault(e.get("area", "Otros"), []).append(e)
+    return render_template("expertos.html", grupos=grupos, usuario=u)
+
+
 @app.route("/horarios")
 def pagina_horarios():
     u = requerir_login()
