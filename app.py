@@ -323,12 +323,6 @@ def pagina_registro():
     return render_template("registro.html")
 
 
-@app.route("/tutorial")
-def pagina_tutorial():
-    u = usuario_logueado()
-    return render_template("tutorial.html", usuario=u)
-
-
 @app.route("/ficha")
 def pagina_ficha():
     u = requerir_login()
