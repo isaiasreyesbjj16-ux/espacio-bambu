@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Tutorial{% endblock %}
+{% block contenido %}
+<h1>Tutorial guiado: cómo usar Espacio Bambú</h1>
+<p class="muted">Seguí estos pasos la primera vez. Después la app trabaja sola.</p>
+
+<div class="tuto-paso">
+  <h2>1. Crear cuenta o ver la demo</h2>
+  <p>En la página de inicio podés <b>Crear cuenta gratis</b> o tocar <b>Ver una demo</b> para entrar con un alumno de prueba (jiu jitsu, rodilla molesta).</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>2. Completar tu ficha</h2>
+  <p>Entrá a <b>Mi ficha</b> y cargá: peso, edad, altura, objetivo, nivel, días disponibles, equipamiento y molestias. Si tenés un dolor, escribilo en el campo de texto libre y la app lo traduce.</p>
+  <p class="muted">Sin ficha completa no se genera la rutina.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>3. Ver tu rutina</h2>
+  <p>En <b>Mi rutina</b> aparece la rutina de la semana: días, ejercicios, series, repeticiones, descanso y <b>⚖️ peso sugerido</b>. Cada ejercicio tiene un video de YouTube incrustado con el referente que lo explica.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>4. Entrenar y calificar (RPE)</h2>
+  <p>Después de entrenar, en el panel aparece la caja <b>“¿Cómo te fue la semana X?”</b>. Elegí el RPE (1 a 10), el % completado y comentarios. Tocá <b>Enviar feedback</b>. Eso ajusta las cargas de la próxima rutina.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>5. Anotarte a horarios</h2>
+  <p>En <b>Horarios</b> ves los turnos por día. Tocá <b>Anotarme</b> en los que te queden bien y <b>bajarme</b> si cambiás de idea.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>6. Chat con el entrenador IA</h2>
+  <p>En el panel hay un chat para preguntarle al entrenador (Gemini). Si no hay internet o falla, usa un texto de respaldo.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>7. Instalar la app en el celular</h2>
+  <p>Android/Chrome: menú ⋮ → <b>Instalar app</b>. iPhone/Safari: Compartir → <b>Agregar a pantalla de inicio</b>. Se abre a pantalla completa con el ícono del bambú.</p>
+</div>
+
+<div class="tuto-paso">
+  <h2>8. (Solo admin) Panel de administración</h2>
+  <p>Entrá a <b>/admin</b> con la cuenta admin para ver alumnos, fichas, RPE, horarios y marcar asistencias. También podés crear o desactivar turnos.</p>
+</div>
+
+<p class="muted">Las rutinas son orientativas y no reemplazan la evaluación de un profesional.</p>
+{% endblock %}
