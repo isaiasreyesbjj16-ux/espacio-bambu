@@ -10,8 +10,8 @@
     {% for h in hs %}
       <div class="tarjeta horario">
         <div>
-          <strong>{{ h.nombre }}</strong>
-          <div class="muted">{{ h.hora }} · {{ h.inscriptos }}{% if h.cupo %}/{{ h.cupo }}{% endif %} anotados</div>
+          <strong>{% if h.nombre %}{{ h.nombre }} — {% endif %}{{ h.hora }}</strong>
+          <div class="muted">{{ h.inscriptos }}{% if h.cupo %}/{{ h.cupo }}{% endif %} anotados</div>
         </div>
         <div>
           {% if h.id in mis %}

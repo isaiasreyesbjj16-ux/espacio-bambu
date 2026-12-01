@@ -205,26 +205,22 @@ def _sembrar_admin_y_horarios(conn):
         )
     else:
         conn.execute("UPDATE usuarios SET rol='admin' WHERE email=?", (admin_email,))
-    # horarios iniciales (solo si la tabla esta vacia)
+    # horarios iniciales: slots cada hora de 6 a 23, sin nombre, para todos los dias.
+    # Solo se siembra si no hay inscripciones (para no borrar anotaciones existentes).
+    insc = conn.execute("SELECT count(*) AS n FROM inscripciones_horario").fetchone()
+    insc = int(insc["n"] if isinstance(insc, dict) else insc[0])
     n = conn.execute("SELECT count(*) AS n FROM horarios").fetchone()
     n = int(n["n"] if isinstance(n, dict) else n[0])
-    if n == 0:
-        base = [
-            ("Funcional", "lun", "09:00", 15),
-            ("Funcional", "lun", "19:00", 15),
-            ("Jiu Jitsu", "mar", "18:30", 12),
-            ("Funcional", "mie", "09:00", 15),
-            ("Funcional", "mie", "19:00", 15),
-            ("Jiu Jitsu", "jue", "18:30", 12),
-            ("Funcional", "vie", "09:00", 15),
-            ("Funcional", "vie", "19:00", 15),
-            ("Movilidad", "sab", "10:00", 20),
-        ]
-        for nombre, dia, hora, cupo in base:
-            conn.execute(
-                "INSERT INTO horarios (nombre, dia, hora, cupo, activo, creado) VALUES (?,?,?,?,?,?)",
-                (nombre, dia, hora, cupo, 1, datetime.now().isoformat()),
-            )
+    if insc == 0:
+        # resetea los horarios precargados (sin anotaciones) al nuevo esquema
+        conn.execute("DELETE FROM horarios")
+        dias = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
+        for dia in dias:
+            for h in range(6, 24):
+                conn.execute(
+                    "INSERT INTO horarios (nombre, dia, hora, cupo, activo, creado) VALUES (?,?,?,?,?,?)",
+                    ("", dia, "{:02d}:00".format(h), None, 1, datetime.now().isoformat()),
+                )
 
 
 def cargar_videos():
@@ -575,7 +571,7 @@ def api_crear_horario():
     dia = (d.get("dia") or "").strip().lower()
     hora = (d.get("hora") or "").strip()
     cupo = d.get("cupo")
-    if not nombre or dia not in ("lun","mar","mie","jue","vie","sab","dom") or not hora:
+    if dia not in ("lun","mar","mie","jue","vie","sab","dom") or not hora:
         return jsonify(error="Datos invalidos."), 400
     try:
         cupo = int(cupo) if cupo not in (None, "") else None

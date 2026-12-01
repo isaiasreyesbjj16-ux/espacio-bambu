@@ -7,14 +7,16 @@
 <section class="admin-bloque">
   <h2>Crear horario</h2>
   <form id="form-horario" class="form-inline">
-    <input name="nombre" placeholder="Nombre (ej: Funcional)" required>
+    <input name="nombre" placeholder="Nombre (opcional)">
+    <select name="hora" required>
+      {% for h in range(6,24) %}<option value="{{ '%02d:00'|format(h) }}">{{ '%02d:00'|format(h) }}</option>{% endfor %}
+    </select>
     <select name="dia" required>
       <option value="lun">Lunes</option><option value="mar">Martes</option>
       <option value="mie">Miércoles</option><option value="jue">Jueves</option>
       <option value="vie">Viernes</option><option value="sab">Sábado</option>
       <option value="dom">Domingo</option>
     </select>
-    <input name="hora" placeholder="HH:MM" required>
     <input name="cupo" type="number" placeholder="Cupo" min="1">
     <button class="btn btn-primario" type="submit">Crear</button>
   </form>
@@ -27,7 +29,7 @@
     <tbody>
       {% for h in horarios %}
         <tr>
-          <td>{{ h.dia }}</td><td>{{ h.hora }}</td><td>{{ h.nombre }}</td>
+          <td>{{ h.dia }}</td><td>{{ h.hora }}</td><td>{{ h.nombre or '—' }}</td>
           <td>{{ h.inscriptos }}{% if h.cupo %}/{{ h.cupo }}{% endif %}</td>
           <td><button class="btn btn-secundario" data-del="{{ h.id }}">Desactivar</button></td>
         </tr>
