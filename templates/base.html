@@ -31,8 +31,12 @@
   <nav>
     {% if session.get('uid') %}
       <a href="{{ url_for('panel') }}">Mi rutina</a>
+      <a href="{{ url_for('pagina_horarios') }}">Horarios</a>
       <a href="{{ url_for('pagina_historial') }}">Historial</a>
       <a href="{{ url_for('pagina_ficha') }}">Mi ficha</a>
+      {% if session.get('uid') and es_admin(usuario_logueado()) %}
+        <a href="{{ url_for('pagina_admin') }}">Admin</a>
+      {% endif %}
       <a href="#" id="btn-logout">Salir</a>
     {% else %}
       <a href="{{ url_for('pagina_registro') }}">Crear cuenta</a>

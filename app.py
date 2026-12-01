@@ -95,7 +95,38 @@ def init_db():
             nombre TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
+            rol TEXT NOT NULL DEFAULT 'alumno',
             creado TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS horarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            dia TEXT NOT NULL,
+            hora TEXT NOT NULL,
+            cupo INTEGER,
+            activo INTEGER NOT NULL DEFAULT 1,
+            creado TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS inscripciones_horario (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+            horario_id INTEGER NOT NULL REFERENCES horarios(id) ON DELETE CASCADE,
+            creado TEXT NOT NULL,
+            UNIQUE(usuario_id, horario_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS asistencias (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+            horario_id INTEGER NOT NULL REFERENCES horarios(id) ON DELETE CASCADE,
+            fecha TEXT NOT NULL,
+            presente INTEGER NOT NULL DEFAULT 1,
+            nota TEXT,
+            registrado_por INTEGER,
+            creado TEXT NOT NULL,
+            UNIQUE(usuario_id, horario_id, fecha)
         );
 
         CREATE TABLE IF NOT EXISTS fichas (
@@ -141,7 +172,59 @@ def init_db():
         falta = int(fila["n"] if isinstance(fila, dict) else fila[0]) == 0
     if falta:
         conn.execute("ALTER TABLE fichas ADD COLUMN molestias_texto TEXT")
+    # migracion: columna rol en usuarios
+    if DB_MODE == "sqlite":
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(usuarios)").fetchall()]
+        falta_rol = "rol" not in cols
+    else:
+        fila = conn.execute(
+            "SELECT count(*) AS n FROM information_schema.columns "
+            "WHERE table_name='usuarios' AND column_name='rol'"
+        ).fetchone()
+        falta_rol = int(fila["n"] if isinstance(fila, dict) else fila[0]) == 0
+    if falta_rol:
+        conn.execute("ALTER TABLE usuarios ADD COLUMN rol TEXT NOT NULL DEFAULT 'alumno'")
     conn.commit()
+
+    # Cuenta administradora y horarios iniciales (idempotentes)
+    _sembrar_admin_y_horarios(conn)
+    conn.commit()
+
+
+def _sembrar_admin_y_horarios(conn):
+    """Crea la cuenta admin y algunos horarios de ejemplo (idempotente)."""
+    admin_email = os.environ.get("ADMIN_EMAIL", "admin@espaciobambu.local").strip().lower()
+    admin_pass = os.environ.get("ADMIN_PASSWORD", "bambuadmin")
+    admin_nombre = os.environ.get("ADMIN_NOMBRE", "Administrador")
+    row = conn.execute("SELECT id FROM usuarios WHERE email=?", (admin_email,)).fetchone()
+    if row is None:
+        conn.execute(
+            "INSERT INTO usuarios (nombre, email, password, rol, creado) VALUES (?,?,?,?,?)",
+            (admin_nombre, admin_email, generate_password_hash(admin_pass), "admin",
+             datetime.now().isoformat()),
+        )
+    else:
+        conn.execute("UPDATE usuarios SET rol='admin' WHERE email=?", (admin_email,))
+    # horarios iniciales (solo si la tabla esta vacia)
+    n = conn.execute("SELECT count(*) AS n FROM horarios").fetchone()
+    n = int(n["n"] if isinstance(n, dict) else n[0])
+    if n == 0:
+        base = [
+            ("Funcional", "lun", "09:00", 15),
+            ("Funcional", "lun", "19:00", 15),
+            ("Jiu Jitsu", "mar", "18:30", 12),
+            ("Funcional", "mie", "09:00", 15),
+            ("Funcional", "mie", "19:00", 15),
+            ("Jiu Jitsu", "jue", "18:30", 12),
+            ("Funcional", "vie", "09:00", 15),
+            ("Funcional", "vie", "19:00", 15),
+            ("Movilidad", "sab", "10:00", 20),
+        ]
+        for nombre, dia, hora, cupo in base:
+            conn.execute(
+                "INSERT INTO horarios (nombre, dia, hora, cupo, activo, creado) VALUES (?,?,?,?,?,?)",
+                (nombre, dia, hora, cupo, 1, datetime.now().isoformat()),
+            )
 
 
 def cargar_videos():
@@ -163,6 +246,25 @@ def requerir_login():
     if not u:
         abort(401)
     return u
+
+
+def es_admin(u):
+    if not u:
+        return False
+    try:
+        return (u["rol"] if "rol" in u.keys() else None) == "admin"
+    except Exception:
+        return False
+
+
+def requerir_admin():
+    u = requerir_login()
+    if not es_admin(u):
+        abort(403)
+    return u
+
+
+app.jinja_env.globals.update(es_admin=es_admin, usuario_logueado=usuario_logueado)
 
 
 def leer_ficha(uid):
@@ -262,6 +364,80 @@ def pagina_historial():
         "SELECT id, semana, anio, fecha_generada, rpe, completado FROM rutinas "
         "WHERE usuario_id=? ORDER BY anio DESC, semana DESC", (u["id"],)).fetchall()
     return render_template("historial.html", rutinas=[dict(x) for x in filas])
+
+
+@app.route("/horarios")
+def pagina_horarios():
+    u = requerir_login()
+    filas = db().execute(
+        "SELECT h.*, (SELECT count(*) FROM inscripciones_horario i "
+        "WHERE i.horario_id=h.id) AS inscriptos "
+        "FROM horarios h WHERE h.activo=1 ORDER BY h.dia, h.hora"
+    ).fetchall()
+    insc = db().execute(
+        "SELECT horario_id FROM inscripciones_horario WHERE usuario_id=?", (u["id"],)
+    ).fetchall()
+    mis = {r["horario_id"] for r in insc}
+    # agrupar por dia
+    dias_orden = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
+    nombres = {"lun":"Lunes","mar":"Martes","mie":"Miércoles","jue":"Jueves",
+               "vie":"Viernes","sab":"Sábado","dom":"Domingo"}
+    grupos = []
+    for d in dias_orden:
+        hs = [dict(x) for x in filas if x["dia"] == d]
+        if hs:
+            grupos.append((d, nombres[d], hs))
+    return render_template("horarios.html", grupos=grupos, mis=mis, usuario=u)
+
+
+@app.route("/admin")
+def pagina_admin():
+    u = requerir_admin()
+    usuarios = db().execute(
+        "SELECT u.id, u.nombre, u.email, u.rol, u.creado, "
+        "f.peso, f.objetivo, f.nivel, f.actualizado, "
+        "(SELECT rpe FROM rutinas WHERE usuario_id=u.id ORDER BY anio DESC, semana DESC LIMIT 1) AS ultimo_rpe, "
+        "(SELECT count(*) FROM asistencias a WHERE a.usuario_id=u.id AND a.presente=1) AS asistencias "
+        "FROM usuarios u LEFT JOIN fichas f ON f.usuario_id=u.id "
+        "ORDER BY u.id"
+    ).fetchall()
+    horarios = db().execute(
+        "SELECT h.*, (SELECT count(*) FROM inscripciones_horario i WHERE i.horario_id=h.id) AS inscriptos "
+        "FROM horarios h ORDER BY h.dia, h.hora"
+    ).fetchall()
+    # asistencia de hoy por horario
+    hoy = datetime.now().date().isoformat()
+    asist_hoy = db().execute(
+        "SELECT horario_id, count(*) AS n FROM asistencias "
+        "WHERE fecha=? AND presente=1 GROUP BY horario_id", (hoy,)
+    ).fetchall()
+    mapa_hoy = {r["horario_id"]: r["n"] for r in asist_hoy}
+    return render_template("admin.html", usuario=u, usuarios=[dict(x) for x in usuarios],
+                          horarios=[dict(x) for x in horarios], mapa_hoy=mapa_hoy, hoy=hoy)
+
+
+@app.route("/admin/usuario/<int:uid>")
+def pagina_admin_usuario(uid):
+    u = requerir_admin()
+    alum = db().execute("SELECT * FROM usuarios WHERE id=?", (uid,)).fetchone()
+    if not alum:
+        abort(404)
+    ficha = leer_ficha(uid)
+    rutinas = db().execute(
+        "SELECT id, semana, anio, fecha_generada, rpe, completado, comentarios FROM rutinas "
+        "WHERE usuario_id=? ORDER BY anio DESC, semana DESC", (uid,)).fetchall()
+    insc = db().execute(
+        "SELECT h.* FROM horarios h JOIN inscripciones_horario i ON i.horario_id=h.id "
+        "WHERE i.usuario_id=?", (uid,)).fetchall()
+    asist = db().execute(
+        "SELECT a.*, h.nombre, h.dia, h.hora FROM asistencias a "
+        "JOIN horarios h ON h.id=a.horario_id WHERE a.usuario_id=? "
+        "ORDER BY a.fecha DESC", (uid,)).fetchall()
+    return render_template("admin_usuario.html", usuario=u, alum=dict(alum), ficha=ficha,
+                          rutinas=[dict(x) for x in rutinas],
+                          inscripciones=[dict(x) for x in insc],
+                          asistencias=[dict(x) for x in asist],
+                          hoy=datetime.now().date().isoformat())
 
 
 # ---------------------------------------------------------------------------
@@ -369,6 +545,94 @@ def api_ficha():
         (u["id"], peso, edad, altura, objetivo, nivel,
          json.dumps(dias), json.dumps(equipo), json.dumps(molestias),
          molestias_texto, comentario, datetime.now().isoformat()))
+    conn.commit()
+    return jsonify(ok=True)
+
+
+# ---------------------------------------------------------------------------
+# API: horarios y asistencias
+# ---------------------------------------------------------------------------
+@app.route("/api/horarios", methods=["POST"])
+def api_crear_horario():
+    u = requerir_admin()
+    d = request.get_json(force=True)
+    nombre = (d.get("nombre") or "").strip()
+    dia = (d.get("dia") or "").strip().lower()
+    hora = (d.get("hora") or "").strip()
+    cupo = d.get("cupo")
+    if not nombre or dia not in ("lun","mar","mie","jue","vie","sab","dom") or not hora:
+        return jsonify(error="Datos invalidos."), 400
+    try:
+        cupo = int(cupo) if cupo not in (None, "") else None
+    except (TypeError, ValueError):
+        cupo = None
+    conn = db()
+    conn.execute(
+        "INSERT INTO horarios (nombre, dia, hora, cupo, activo, creado) VALUES (?,?,?,?,?,?)",
+        (nombre, dia, hora, cupo, 1, datetime.now().isoformat()))
+    conn.commit()
+    return jsonify(ok=True)
+
+
+@app.route("/api/horarios/<int:hid>", methods=["DELETE"])
+def api_borrar_horario(hid):
+    u = requerir_admin()
+    db().execute("UPDATE horarios SET activo=0 WHERE id=?", (hid,))
+    db().commit()
+    return jsonify(ok=True)
+
+
+@app.route("/api/horarios/<int:hid>/inscribir", methods=["POST"])
+def api_inscribir(hid):
+    u = requerir_login()
+    conn = db()
+    h = conn.execute("SELECT id FROM horarios WHERE id=? AND activo=1", (hid,)).fetchone()
+    if not h:
+        return jsonify(error="Horario no disponible."), 404
+    try:
+        conn.execute(
+            "INSERT INTO inscripciones_horario (usuario_id, horario_id, creado) VALUES (?,?,?)",
+            (u["id"], hid, datetime.now().isoformat()))
+        conn.commit()
+    except IntegrityError:
+        pass
+    return jsonify(ok=True)
+
+
+@app.route("/api/horarios/<int:hid>/inscribir", methods=["DELETE"])
+def api_desinscribir(hid):
+    u = requerir_login()
+    db().execute("DELETE FROM inscripciones_horario WHERE usuario_id=? AND horario_id=?",
+                 (u["id"], hid))
+    db().commit()
+    return jsonify(ok=True)
+
+
+@app.route("/api/asistencias", methods=["POST"])
+def api_asistencias():
+    u = requerir_admin()
+    d = request.get_json(force=True)
+    fecha = (d.get("fecha") or "").strip() or datetime.now().date().isoformat()
+    items = d.get("items") or []
+    conn = db()
+    for it in items:
+        uid = int(it.get("usuario_id"))
+        hid = int(it.get("horario_id"))
+        presente = 1 if it.get("presente") else 0
+        nota = (it.get("nota") or "").strip()[:200]
+        try:
+            conn.execute(
+                "INSERT INTO asistencias (usuario_id, horario_id, fecha, presente, nota, "
+                "registrado_por, creado) VALUES (?,?,?,?,?,?,?) "
+                "ON CONFLICT(usuario_id, horario_id, fecha) DO UPDATE SET "
+                "presente=excluded.presente, nota=excluded.nota, "
+                "registrado_por=excluded.registrado_por",
+                (uid, hid, fecha, presente, nota, u["id"], datetime.now().isoformat()))
+        except IntegrityError:
+            conn.execute(
+                "UPDATE asistencias SET presente=?, nota=?, registrado_por=? "
+                "WHERE usuario_id=? AND horario_id=? AND fecha=?",
+                (presente, nota, u["id"], uid, hid, fecha))
     conn.commit()
     return jsonify(ok=True)
 

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block titulo %}Alumno{% endblock %}
+{% block contenido %}
+<h1>{{ alum.nombre }}</h1>
+<p class="muted">{{ alum.email }} · rol {{ alum.rol }}</p>
+
+<section class="admin-bloque">
+  <h2>Ficha</h2>
+  {% if ficha %}
+    <ul>
+      <li>Peso: {{ ficha.peso }} kg</li>
+      <li>Objetivo: {{ ficha.objetivo }}</li>
+      <li>Nivel: {{ ficha.nivel }}</li>
+      <li>Días: {{ ficha.dias|join(', ') }}</li>
+      <li>Equipo: {{ ficha.equipo|join(', ') }}</li>
+      <li>Molestias: {{ ficha.molestias|join(', ') or 'ninguna' }}</li>
+      {% if ficha.molestias_texto %}<li>Detalle: {{ ficha.molestias_texto }}</li>{% endif %}
+    </ul>
+  {% else %}
+    <p class="muted">Sin ficha cargada.</p>
+  {% endif %}
+</section>
+
+<section class="admin-bloque">
+  <h2>Horarios anotados</h2>
+  {% if inscripciones %}
+    <ul>
+      {% for h in inscripciones %}
+        <li>{{ h.dia }} {{ h.hora }} — {{ h.nombre }}
+          <form style="display:inline" class="form-marcar" data-uid="{{ alum.id }}" data-hid="{{ h.id }}">
+            <input type="date" name="fecha" value="{{ hoy }}">
+            <button class="btn btn-secundario" type="submit">Marcar presente hoy</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No está anotado a ningún horario.</p>
+  {% endif %}
+</section>
+
+<section class="admin-bloque">
+  <h2>Rutinas y RPE</h2>
+  <table class="tabla">
+    <thead><tr><th>Semana</th><th>Año</th><th>RPE</th><th>Completado</th><th>Comentarios</th></tr></thead>
+    <tbody>
+      {% for r in rutinas %}
+        <tr>
+          <td>{{ r.semana }}</td><td>{{ r.anio }}</td>
+          <td>{{ r.rpe if r.rpe is not none else '-' }}</td>
+          <td>{{ r.completado if r.completado is not none else '-' }}</td>
+          <td>{{ r.comentarios or '' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="admin-bloque">
+  <h2>Asistencias</h2>
+  <table class="tabla">
+    <thead><tr><th>Fecha</th><th>Día/Hora</th><th>Presente</th><th>Nota</th></tr></thead>
+    <tbody>
+      {% for a in asistencias %}
+        <tr>
+          <td>{{ a.fecha }}</td><td>{{ a.dia }} {{ a.hora }}</td>
+          <td>{{ 'Sí' if a.presente else 'No' }}</td>
+          <td>{{ a.nota or '' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<script>
+const hoy = new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[name="fecha"]').forEach(i => { if(!i.value) i.value = hoy; });
+document.querySelectorAll('.form-marcar').forEach(f => {
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    const fecha = fd.get('fecha');
+    await fetch('/api/asistencias', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({fecha, items:[{
+        usuario_id: parseInt(f.dataset.uid),
+        horario_id: parseInt(f.dataset.hid),
+        presente: true
+      }]})
+    });
+    location.reload();
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<h1>Panel de administración</h1>
+<p class="muted">Seguimiento de alumnos, horarios y asistencias. Hoy: {{ hoy }}.</p>
+
+<section class="admin-bloque">
+  <h2>Crear horario</h2>
+  <form id="form-horario" class="form-inline">
+    <input name="nombre" placeholder="Nombre (ej: Funcional)" required>
+    <select name="dia" required>
+      <option value="lun">Lunes</option><option value="mar">Martes</option>
+      <option value="mie">Miércoles</option><option value="jue">Jueves</option>
+      <option value="vie">Viernes</option><option value="sab">Sábado</option>
+      <option value="dom">Domingo</option>
+    </select>
+    <input name="hora" placeholder="HH:MM" required>
+    <input name="cupo" type="number" placeholder="Cupo" min="1">
+    <button class="btn btn-primario" type="submit">Crear</button>
+  </form>
+</section>
+
+<section class="admin-bloque">
+  <h2>Horarios</h2>
+  <table class="tabla">
+    <thead><tr><th>Día</th><th>Hora</th><th>Nombre</th><th>Inscriptos</th><th></th></tr></thead>
+    <tbody>
+      {% for h in horarios %}
+        <tr>
+          <td>{{ h.dia }}</td><td>{{ h.hora }}</td><td>{{ h.nombre }}</td>
+          <td>{{ h.inscriptos }}{% if h.cupo %}/{{ h.cupo }}{% endif %}</td>
+          <td><button class="btn btn-secundario" data-del="{{ h.id }}">Desactivar</button></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="admin-bloque">
+  <h2>Asistencia de hoy</h2>
+  <p class="muted">Marcá quiénes vinieron a cada horario.</p>
+  {% for h in horarios if h.activo %}
+    <div class="tarjeta">
+      <strong>{{ h.dia }} {{ h.hora }} — {{ h.nombre }}</strong>
+      <span class="muted">({{ mapa_hoy.get(h.id,0) }} presentes)</span>
+      <form class="form-asistencia" data-hid="{{ h.id }}">
+        <p class="muted">Para marcar asistencia detallada por alumno, entrá a la ficha de cada alumno y registrá la fecha.</p>
+      </form>
+    </div>
+  {% endfor %}
+  <p class="muted">La asistencia detallada por alumno está en la ficha de cada alumno (abajo).</p>
+</section>
+
+<section class="admin-bloque">
+  <h2>Alumnos</h2>
+  <table class="tabla">
+    <thead><tr><th>Nombre</th><th>Email</th><th>Objetivo</th><th>Peso</th><th>Nivel</th><th>Últ. RPE</th><th>Asist.</th><th></th></tr></thead>
+    <tbody>
+      {% for a in usuarios if a.rol != 'admin' %}
+        <tr>
+          <td>{{ a.nombre }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ a.objetivo or '-' }}</td>
+          <td>{{ a.peso or '-' }}</td>
+          <td>{{ a.nivel or '-' }}</td>
+          <td>{{ a.ultimo_rpe if a.ultimo_rpe is not none else '-' }}</td>
+          <td>{{ a.asistencias or 0 }}</td>
+          <td><a href="{{ url_for('pagina_admin_usuario', uid=a.id) }}">Ver</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<script>
+async function api(url, data) {
+  const opts = data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {};
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+const form = document.getElementById('form-horario');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  await api('/api/horarios', {
+    nombre: fd.get('nombre'), dia: fd.get('dia'),
+    hora: fd.get('hora'), cupo: fd.get('cupo')
+  });
+  location.reload();
+});
+document.querySelectorAll('button[data-del]').forEach(b => {
+  b.addEventListener('click', async () => {
+    if (!confirm('¿Desactivar este horario?')) return;
+    await fetch('/api/horarios/' + b.dataset.del, {method:'DELETE'});
+    location.reload();
+  });
+});
+</script>
+{% endblock %}
