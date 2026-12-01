@@ -33,6 +33,31 @@ python app.py
 Entrá con el botón **"Ver una demo"** del inicio (crea un alumno de prueba de
 jiu jitsu con rodilla molesta) o creá tu cuenta.
 
+## 📲 Instalar la app en el celular (PWA)
+
+La app es una **PWA**: se instala desde el navegador, andá en **Android e iPhone**
+y no hace falta publicarla en ninguna tienda ni pagar nada.
+
+- **Android / Chrome:** entrá a la URL, esperá un segundo y tocá **"Instalar app"**
+  (botón verde abajo a la derecha). Si no aparece, menú de Chrome → *Instalar app*.
+- **iPhone / Safari:** entrá a la URL, tocá **Compartir** (el cuadradito con la
+  flecha) → **Agregar a pantalla de inicio** → *Agregar*.
+
+Se abre a pantalla completa con el ícono del bambú, sin barras del navegador.
+Los cambios que subas al servidor llegan solos a la app instalada.
+
+Los archivos de la PWA son:
+
+| Archivo | Qué hace |
+|---|---|
+| `static/manifest.json` | Nombre, colores, íconos y acceso directo ("Mi rutina") |
+| `static/sw.js` | Service worker en `/sw.js`: guarda lo estático y sirve el inicio sin internet |
+| `static/icon-*.png`, `static/apple-touch-icon.png` | Íconos del bambú |
+| `generar_iconos.py` | Vuelve a generar los íconos (necesita `Pillow`) |
+
+> Los datos del alumno (`/api/`) **nunca se guardan en caché**: siempre se leen
+> del servidor. Si no hay internet se muestra el inicio guardado.
+
 ## Actualizar los videos de YouTube
 
 ```bash
@@ -70,13 +95,13 @@ Localmente también podés crear un archivo `.gemini_key` con la clave adentro
 
 ## Cómo decide los ejercicios y pesos
 
-`motor.py` (el "cómo") + `ejercicios.py` (la biblioteca de 58 ejercicios):
+`motor.py` (el "cómo") + `ejercicios.py` (la biblioteca de 74 ejercicios):
 
 1. Filtra por equipamiento disponible, nivel y molestias marcadas.
 2. Arma los días según los elegidos (full/upper/lower/push/pull…).
 3. Rota ejercicios: prioriza los que nunca hizo y evita repetir los de la
    semana anterior.
-4. Aplica la onda del microciclo (series/descanso) según la semana ISO.
+4. Aplica la onda del microciclo (series/descanso) según las semanas realmente entrenadas.
 5. Calcula el **peso sugerido**: % del peso corporal por ejercicio × factor de
    nivel × factor de objetivo + progresión (tope 16 semanas) ± ajuste por el RPE
    de la semana anterior. Redondea a 2,5 kg (barra), 1 kg (mancuerna) o 5 kg

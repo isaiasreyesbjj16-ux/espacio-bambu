@@ -15,7 +15,7 @@ import sqlite3
 from datetime import date, datetime
 
 from flask import (Flask, request, jsonify, session, redirect, url_for,
-                   render_template, g, abort)
+                   render_template, send_from_directory, g, abort)
 from werkzeug.security import generate_password_hash, check_password_hash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -183,6 +183,26 @@ def ficha_completa(f):
 # ---------------------------------------------------------------------------
 # Paginas
 # ---------------------------------------------------------------------------
+@app.route("/manifest.json")
+def manifiesto():
+    """Manifest en la raiz (lo esperan Chrome, Safari y PWABuilder)."""
+    return send_from_directory(
+        os.path.join(BASE, "static"), "manifest.json",
+        mimetype="application/json"
+    )
+
+
+@app.route("/sw.js")
+def service_worker():
+    """El service worker va en la raiz para poder controlar todo el sitio."""
+    resp = send_from_directory(
+        os.path.join(BASE, "static"), "sw.js",
+        mimetype="application/javascript"
+    )
+    resp.headers["Cache-Control"] = "no-cache, max-age=0"
+    return resp
+
+
 @app.route("/")
 def index():
     u = usuario_logueado()

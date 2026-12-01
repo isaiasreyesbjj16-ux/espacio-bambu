@@ -6,6 +6,15 @@
 <title>{% block titulo %}Espacio Bambú{% endblock %} · Espacio Bambú</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+
+<!-- PWA: se puede instalar desde el celular -->
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<meta name="theme-color" content="#0d1512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Espacio Bambú">
 </head>
 <body>
 <header class="top">
@@ -40,6 +49,36 @@
   <span class="pie-chico">Las rutinas son orientativas y no reemplazan la evaluación de un profesional.</span>
 </footer>
 
+<button id="btn-instalar" class="btn-instalar" type="button" hidden>📲 Instalar app</button>
+
+<script>
+// PWA: el service worker se registra desde la raiz (scope "/")
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .catch(err => console.warn('Service worker:', err));
+  });
+}
+
+// Android/Chrome: boton de instalacion (solo aparece si el navegador lo ofrece)
+let eventoInstalar = null;
+const btnInstalar = document.getElementById('btn-instalar');
+if (btnInstalar) {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    eventoInstalar = e;
+    btnInstalar.hidden = false;
+  });
+  btnInstalar.addEventListener('click', async () => {
+    if (!eventoInstalar) return;
+    eventoInstalar.prompt();
+    await eventoInstalar.userChoice.catch(() => {});
+    eventoInstalar = null;
+    btnInstalar.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { btnInstalar.hidden = true; });
+}
+</script>
 <script>
 async function api(url, data) {
   const opts = data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {};
