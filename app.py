@@ -414,7 +414,8 @@ def pagina_admin():
     ).fetchall()
     horarios = db().execute(
         "SELECT h.*, (SELECT count(*) FROM inscripciones_horario i WHERE i.horario_id=h.id) AS inscriptos "
-        "FROM horarios h ORDER BY h.dia, h.hora"
+        "FROM horarios h ORDER BY CASE h.dia WHEN 'lun' THEN 1 WHEN 'mar' THEN 2 WHEN 'mie' THEN 3 "
+        "WHEN 'jue' THEN 4 WHEN 'vie' THEN 5 WHEN 'sab' THEN 6 ELSE 7 END, h.hora"
     ).fetchall()
     # asistencia de hoy por horario
     hoy = datetime.now().date().isoformat()
