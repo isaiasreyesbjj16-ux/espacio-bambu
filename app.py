@@ -271,8 +271,8 @@ def leer_ficha(uid):
     for k in ("dias", "equipo", "molestias"):
         f[k] = json.loads(f[k] or "[]")
     # Fichas guardadas antes del relevamiento del gimnasio pueden pedir
-    # maquinas o kettlebells que no estan: se descartan para que el motor
-    # nunca ofrezca ejercicios que no se pueden hacer ahi.
+    # maquinas guiadas que no estan: se descartan para que el motor nunca
+    # ofrezca ejercicios que no se pueden hacer ahi.
     permitidos = {x[0] for x in EQUIPAMIENTO}
     f["equipo"] = [x for x in f["equipo"] if x in permitidos]
     if not f["equipo"]:
@@ -847,7 +847,7 @@ def api_demo():
                VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
             (uid, 78, 30, 175, "jiu_jitsu", "intermedio",
              json.dumps(["lun", "mie", "vie"]),
-             json.dumps(["barra", "mancuernas", "polea", "kettlebell",
+             json.dumps(["barra", "mancuernas", "polea", "kettlebell", "maza",
                          "clavas", "trx", "peso_corporal"]),
              json.dumps(["rodilla"]),
              "Acompañar el jiu jitsu: mas agarre, cadera fuerte y resistencia para el rolling.",

@@ -328,8 +328,12 @@
     "canal_youtube": "Phil Daru"
   },
   "swing_kettlebell": {
-    "video": "3YDtpRWJISI",
-    "titulo": "¡Todos están haciendo mal el swing con kettlebell!"
+    "video": "dgInVmFLvSM",
+    "titulo": "3 Kettlebell Exercises for Rotational Power and Endurance | Phil Daru",
+    "autor": "Phil Daru",
+    "autor_url": "https://www.youtube.com/@PhilDaruStrong",
+    "experto": "S&C para deportes de combate",
+    "canal_youtube": "Phil Daru"
   },
   "remo_explosivo_bandas": {
     "video": "tzMPmgzidd0",
@@ -450,5 +454,55 @@
   "swing_mancuerna": {
     "video": "0GKf0FM9HOM",
     "titulo": "Kettlebell Swing. Tecnica. Como se hace."
+  },
+  "sentadilla_goblet_kettlebell": {
+    "video": "Okh9GL9g550",
+    "titulo": "Kettlebell Workout for Endurance & Knockout Power",
+    "autor": "Phil Daru",
+    "autor_url": "https://www.youtube.com/@PhilDaruStrong",
+    "experto": "S&C para deportes de combate",
+    "canal_youtube": "Phil Daru"
+  },
+  "peso_muerto_kettlebell": {
+    "video": "0D_pFltEjL0",
+    "titulo": "Complete Kettlebell Power Workout | Combat KB 2.0",
+    "autor": "Phil Daru",
+    "autor_url": "https://www.youtube.com/@PhilDaruStrong",
+    "experto": "S&C para deportes de combate",
+    "canal_youtube": "Phil Daru"
+  },
+  "press_kettlebell": {
+    "video": "v_rKek_LlBc",
+    "titulo": "Kettlebell Shoulder Press - Single Arm",
+    "autor": "Phil Daru",
+    "autor_url": "https://www.youtube.com/@PhilDaruStrong",
+    "experto": "S&C para deportes de combate",
+    "canal_youtube": "Phil Daru"
+  },
+  "caminata_farmer_kettlebell": {
+    "video": "o49pjBdtJwg",
+    "titulo": "Kettlebell Circuit for MMA Endurance",
+    "autor": "Phil Daru",
+    "autor_url": "https://www.youtube.com/@PhilDaruStrong",
+    "experto": "S&C para deportes de combate",
+    "canal_youtube": "Phil Daru"
+  },
+  "maza_360": {
+    "video": "IjwONH9EIS8",
+    "titulo": "Beginner Guide For Steel Mace 360s",
+    "autor": "Coach Vaughn",
+    "canal_youtube": "Coach Vaughn"
+  },
+  "maza_10_a_2": {
+    "video": "w9O6dtf_mNQ",
+    "titulo": "Steel Mace Basics: The 10-2",
+    "autor": "Steel Mace Karate",
+    "canal_youtube": "Steel Mace Karate"
+  },
+  "maza_paseo": {
+    "video": "25H7IlZz6c8",
+    "titulo": "Steel Mace Farmers carry - distance walking",
+    "autor": "Mark Wildman",
+    "canal_youtube": "Mark Wildman"
   }
 }

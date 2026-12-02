@@ -102,6 +102,14 @@ def palabras_para(e):
     # Las reglas especificas van primero: asi "clavas_swings" no acepta un
     # video de "clavas_circulos" del mismo canal.
     reglas = [
+        # --- kettlebell y mazas (primero, para no confundirlos con mancuernas/clavas) ---
+        ("sentadilla_goblet_kettlebell", ["kettlebell", "goblet"]),
+        ("peso_muerto_kettlebell", ["kettlebell deadlift", "kettlebell", "peso muerto con kettlebell"]),
+        ("press_kettlebell", ["kettlebell press", "kettlebell", "press con kettlebell"]),
+        ("caminata_farmer_kettlebell", ["kettlebell carry", "farmer carry", "kettlebell", "farmer"]),
+        ("maza_360", ["mace 360", "360", "mace circle", "maza"]),
+        ("maza_10_a_2", ["10 to 2", "10-2", "mace", "maza"]),
+        ("maza_paseo", ["mace carry", "mace walk", "maza"]),
         # --- equipamiento y variantes del reel (primero, son las mas precisas) ---
         ("peso_muerto_trap_bar", ["trap bar", "hex bar", "hexagonal"]),
         ("curl_banca_ez", ["ez bar", "ez curl", "curl bar", "barra ez"]),

@@ -13,11 +13,11 @@ molestias) y la app le arma **una rutina nueva cada semana, sola**, con:
 - 🩹 **Filtro de molestias**: chips + **campo de texto libre** ("me duele la
   rodilla al bajar escaleras") que la app traduce a las categorías que filtran
 - 🥋 **Objetivo jiu jitsu**: prioriza agarre, cadera y cuello
-- 🏋️ **69 ejercicios activos** con el equipamiento que realmente hay en el gym
-  (según el reel de Espacio Bambú): barra olímpica, barra EZ, trap bar,
-  mancuernas, clavas, torre de poleas, TRX, espaldera, balón medicinal,
-  cajón pliométrico, soga, bolsa de boxeo, bandas y peso corporal
-- 🚫 **Sin máquinas guiadas ni kettlebells**: no están en el gimnasio, así que
+- 🏋️ **77 ejercicios activos** con el equipamiento disponible en el gym
+  (relevado del reel, más kettlebells y mazas): barra olímpica, barra EZ,
+  trap bar, mancuernas, kettlebells, mazas, clavas, torre de poleas, TRX, espaldera,
+  balón medicinal, cajón pliométrico, soga, bolsa de boxeo, bandas y peso corporal
+- 🚫 **Sin máquinas guiadas**: no están en el gimnasio, así que
   el motor nunca las ofrece (las fichas viejas se limpian solas)
 - 🎥 Cada tutorial dice **quién lo explica**, con link al canal del referente
   (Jeff Nippard, Layne Norton, Joshua Settlage, Phil Daru, Bill Campbell, etc.).
@@ -105,7 +105,7 @@ Localmente también podés crear un archivo `.gemini_key` con la clave adentro
 
 ## Cómo decide los ejercicios y pesos
 
-`motor.py` (el "cómo") + `ejercicios.py` (biblioteca con 69 ejercicios activos):
+`motor.py` (el "cómo") + `ejercicios.py` (biblioteca con 77 ejercicios activos):
 
 1. Filtra por equipamiento disponible, nivel y molestias marcadas.
 2. Arma los días según los elegidos (full/upper/lower/push/pull…).

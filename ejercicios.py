@@ -217,6 +217,31 @@ EJERCICIOS = [
          equipo=["banda"], nivel="intermedio", musculo="espalda",
          q="remo explosivo con banda para deportes", evita=["espalda"]),
 
+    # ---------------- KETTLEBELL ----------------
+    dict(id="sentadilla_goblet_kettlebell", nombre="Sentadilla goblet con kettlebell", patron="sentadilla",
+         equipo=["kettlebell"], nivel="inicio", musculo="pierna",
+         q="goblet squat con kettlebell tecnica", evita=[]),
+    dict(id="peso_muerto_kettlebell", nombre="Peso muerto con kettlebell", patron="bisagra",
+         equipo=["kettlebell"], nivel="inicio", musculo="isquios",
+         q="kettlebell deadlift tecnica", evita=["espalda"]),
+    dict(id="press_kettlebell", nombre="Press de hombros con kettlebell", patron="empuje_v",
+         equipo=["kettlebell"], nivel="intermedio", musculo="hombro",
+         q="kettlebell press militar tecnica", evita=["hombro"]),
+    dict(id="caminata_farmer_kettlebell", nombre="Caminata del farmer con kettlebells", patron="agarre",
+         equipo=["kettlebell"], nivel="inicio", musculo="agarre",
+         q="farmer carry con kettlebells tecnica", evita=["muneca"]),
+
+    # ---------------- MAZAS (MACE) ----------------
+    dict(id="maza_360", nombre="Maza 360 (molino)", patron="movilidad",
+         equipo=["maza"], nivel="inicio", musculo="hombro",
+         q="steel mace 360 tecnica", evita=["hombro", "espalda"]),
+    dict(id="maza_10_a_2", nombre="Maza 10 a 2", patron="movilidad",
+         equipo=["maza"], nivel="inicio", musculo="hombro",
+         q="steel mace 10 to 2 tecnica", evita=["hombro", "espalda"]),
+    dict(id="maza_paseo", nombre="Paseo de maza (mace carry)", patron="agarre",
+         equipo=["maza"], nivel="inicio", musculo="agarre",
+         q="steel mace carry tecnica", evita=["muneca", "hombro"]),
+
     # ---------------- CLAVAS CON PESO (tradicional) ----------------
     dict(id="clavas_circulos", nombre="Circulos con clavas", patron="movilidad",
          equipo=["clavas"], nivel="inicio", musculo="hombro",
@@ -306,13 +331,13 @@ EJERCICIOS = [
 POR_ID = {e["id"]: e for e in EJERCICIOS}
 
 # Ejercicios que NO se ofrecen mas: el reel del gimnasio muestra que no hay
-# maquinas guiadas con placas ni kettlebells. Se mantienen en POR_ID para que
-# las rutinas guardadas con anterioridad sigan mostrando su nombre.
+# maquinas guiadas con placas. Se mantienen en POR_ID para que las rutinas
+# guardadas con anterioridad sigan mostrando su nombre.
 RETIRADOS = {
     "pecho_maquina", "hombro_maquina", "remo_maquina", "remo_vertical_maquina",
     "dominadas_asistidas", "sentadilla_maquina", "prensa_pies",
     "curl_femoral", "curl_femoral_pie", "extension_cuadriceps",
-    "gemelos_sentado", "crunch_maquina", "swing_kettlebell",
+    "gemelos_sentado", "crunch_maquina",
 }
 
 # valores de equipamiento aceptados en la ficha (segun el reel del gimnasio)
@@ -321,6 +346,8 @@ EQUIPAMIENTO = [
     ("barra_ez", "Barra EZ / W"),
     ("trap_bar", "Trap bar / hexagonal"),
     ("mancuernas", "Mancuernas"),
+    ("kettlebell", "Kettlebells / pesas rusas"),
+    ("maza", "Mazas / mace"),
     ("clavas", "Clavas con peso"),
     ("polea", "Torre de poleas / cables"),
     ("trx", "TRX / suspension"),

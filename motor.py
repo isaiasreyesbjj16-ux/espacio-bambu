@@ -112,7 +112,7 @@ PATRONES_ESENCIALES_JIU = ["agarre", "cuello"]
 # arranque). Se ajusta por nivel, objetivo, semanas de entrenamiento y el
 # RPE de la semana anterior.
 #   valor = (porcentaje_del_peso, unidad)
-#   unidad: "barra" | "mano" (por mano) | "stack" (maquina/polea)
+#   unidad: "barra" | "mano" (por mano) | "total" (una pieza) | "stack" (maquina/polea)
 # ---------------------------------------------------------------------------
 CARGAS_BASE = {
     # --- barra (peso total en la barra) ---
@@ -135,8 +135,17 @@ CARGAS_BASE = {
     "sentadilla_goblet": (0.25, "mano"),
     "farmer_curl_mancuernas": (0.20, "mano"),
     "caminata_farmer": (0.35, "mano"),
-    "swing_kettlebell": (0.20, "mano"),  # retirado, se mantiene para historial
+    "swing_kettlebell": (0.20, "total"),
     "swing_mancuerna": (0.20, "mano"),
+    # --- kettlebell ---
+    "sentadilla_goblet_kettlebell": (0.25, "total"),
+    "peso_muerto_kettlebell": (0.30, "total"),
+    "press_kettlebell": (0.15, "mano"),
+    "caminata_farmer_kettlebell": (0.35, "mano"),
+    # --- mazas / mace (una pieza) ---
+    "maza_360": (0.10, "total"),
+    "maza_10_a_2": (0.08, "total"),
+    "maza_paseo": (0.12, "total"),
     # --- maquinas y poleas (stack / carga de la maquina) ---
     "pecho_maquina": (0.50, "stack"),
     "hombro_maquina": (0.40, "stack"),
@@ -291,6 +300,8 @@ def _carga_sugerida(ej, ficha, semana_nro, rpe_previa, semanas_entrenadas=0):
         carga = round(carga / 2.5) * 2.5      # discos chicos: 2.5 kg
     elif unidad == "mano":
         carga = round(carga / 1.0) * 1.0      # mancuernas: 1 kg
+    elif unidad == "total":
+        carga = round(carga / 1.0) * 1.0      # kettlebell / maza: 1 kg
     else:
         carga = round(carga / 5.0) * 5.0      # stack de maquina: 5 kg
     return max(0.0, carga), unidad
@@ -308,6 +319,8 @@ def texto_carga(peso_kg, unidad):
         return f"{kg} kg en la barra"
     if unidad == "mano":
         return f"{kg} kg por mano"
+    if unidad == "total":
+        return f"{kg} kg en total"
     return f"{kg} kg de stack"
 
 
