@@ -167,6 +167,7 @@ CARGAS_BASE = {
     "face_pull": (0.30, "stack"),
     "pallof_press": (0.25, "stack"),
     "press_polea_alta": (0.45, "stack"),
+    # sissy_squat: peso corporal en maquina (sin carga externa por defecto)
     # --- clavas con peso (por mano) ---
     "clavas_circulos": (0.10, "mano"),
     "clavas_swings": (0.12, "mano"),

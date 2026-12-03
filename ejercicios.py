@@ -100,9 +100,12 @@ EJERCICIOS = [
     dict(id="sentadilla_bulgara", nombre="Sentadilla bulgara", patron="sentadilla",
          equipo=["mancuernas"], nivel="avanzado", musculo="pierna",
          q="sentadilla bulgara con mancuernas tecnica", evita=["rodilla"]),
-    dict(id="prensa_pies", nombre="Prensa de piernas", patron="sentadilla",
-         equipo=["maquina"], nivel="inicio", musculo="pierna",
-         q="prensa de piernas tecnica y errores", evita=["rodilla"]),
+    dict(id="prensa_pies", nombre="Prensa de piernas 90°", patron="sentadilla",
+         equipo=["prensa"], nivel="inicio", musculo="pierna",
+         q="prensa de piernas 90 grados tecnica", evita=["rodilla"]),
+    dict(id="sissy_squat", nombre="Sissy squat", patron="sentadilla",
+         equipo=["sissy_squat"], nivel="intermedio", musculo="pierna",
+         q="sissy squat tecnica cuadriceps", evita=["rodilla"]),
     dict(id="sentadilla_isometrica_pared", nombre="Isometria de sentadilla en pared", patron="sentadilla",
          equipo=["peso_corporal"], nivel="inicio", musculo="pierna",
          q="sentadilla isometrica en pared cuanto tiempo", evita=[]),
@@ -131,14 +134,14 @@ EJERCICIOS = [
          q="hiperextensiones en banco como se hace", evita=[]),
 
     # ---------------- Aislamiento pierna ----------------
-    dict(id="curl_femoral", nombre="Curl femoral tumbado", patron="isquios",
-         equipo=["maquina"], nivel="inicio", musculo="isquios",
-         q="curl femoral tumbado tecnica", evita=[]),
+    dict(id="curl_femoral", nombre="Curl femoral en camilla (isquiotibiales)", patron="isquios",
+         equipo=["camilla_isquios"], nivel="inicio", musculo="isquios",
+         q="curl femoral tumbado camilla tecnica", evita=[]),
     dict(id="curl_femoral_pie", nombre="Curl femoral de pie", patron="isquios",
          equipo=["maquina"], nivel="intermedio", musculo="isquios",
          q="curl femoral de pie tecnica", evita=["rodilla"]),
-    dict(id="extension_cuadriceps", nombre="Extension de cuadriceps", patron="isquios",
-         equipo=["maquina"], nivel="inicio", musculo="pierna",
+    dict(id="extension_cuadriceps", nombre="Extensión de cuádriceps en sillón", patron="isquios",
+         equipo=["sillon_cuadriceps"], nivel="inicio", musculo="pierna",
          q="extension de cuadriceps en maquina tecnica", evita=["rodilla"]),
     dict(id="gemelos_pie", nombre="Gemelos de pie sin maquina", patron="gemelos",
          equipo=["peso_corporal"], nivel="inicio", musculo="gemelo",
@@ -330,26 +333,29 @@ EJERCICIOS = [
 # indice por id
 POR_ID = {e["id"]: e for e in EJERCICIOS}
 
-# Ejercicios que NO se ofrecen mas: el reel del gimnasio muestra que no hay
-# maquinas guiadas con placas. Se mantienen en POR_ID para que las rutinas
-# guardadas con anterioridad sigan mostrando su nombre.
+# Ejercicios que NO se ofrecen mas: el gimnasio no tiene estas maquinas.
+# Se mantienen en POR_ID para que las rutinas guardadas con anterioridad sigan mostrando su nombre.
 RETIRADOS = {
     "pecho_maquina", "hombro_maquina", "remo_maquina", "remo_vertical_maquina",
-    "dominadas_asistidas", "sentadilla_maquina", "prensa_pies",
-    "curl_femoral", "curl_femoral_pie", "extension_cuadriceps",
+    "dominadas_asistidas", "sentadilla_maquina",
+    "curl_femoral_pie",
     "gemelos_sentado", "crunch_maquina",
 }
 
-# valores de equipamiento aceptados en la ficha (segun el reel del gimnasio)
+# valores de equipamiento aceptados en la ficha (segun el equipamiento del gimnasio)
 EQUIPAMIENTO = [
-    ("barra", "Barra / rack"),
+    ("barra", "Barra / rack de sentadillas"),
     ("barra_ez", "Barra EZ / W"),
     ("trap_bar", "Trap bar / hexagonal"),
     ("mancuernas", "Mancuernas"),
     ("kettlebell", "Kettlebells / pesas rusas"),
     ("maza", "Mazas / mace"),
     ("clavas", "Clavas con peso"),
-    ("polea", "Torre de poleas / cables"),
+    ("polea", "Poleas (dorsalera/cruzada/cables)"),
+    ("prensa", "Prensa de piernas (90°, pronto 45°)"),
+    ("camilla_isquios", "Camilla de isquiotibiales"),
+    ("sillon_cuadriceps", "Sillón de cuádriceps"),
+    ("sissy_squat", "Sissy squat"),
     ("trx", "TRX / suspension"),
     ("espaldera", "Espaldera / rig"),
     ("balon", "Balon medicinal"),

@@ -110,6 +110,11 @@ def palabras_para(e):
         ("maza_360", ["mace 360", "360", "mace circle", "maza"]),
         ("maza_10_a_2", ["10 to 2", "10-2", "mace", "maza"]),
         ("maza_paseo", ["mace carry", "mace walk", "maza"]),
+        # --- maquinas nuevas ---
+        ("prensa_pies", ["leg press", "prensa de piernas", "prensa 90"]),
+        ("sissy_squat", ["sissy squat"]),
+        ("curl_femoral", ["leg curl", "curl femoral", "hamstring curl"]),
+        ("extension_cuadriceps", ["leg extension", "extension de cuadriceps", "cuadriceps"]),
         # --- equipamiento y variantes del reel (primero, son las mas precisas) ---
         ("peso_muerto_trap_bar", ["trap bar", "hex bar", "hexagonal"]),
         ("curl_banca_ez", ["ez bar", "ez curl", "curl bar", "barra ez"]),

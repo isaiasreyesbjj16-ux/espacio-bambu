@@ -13,12 +13,14 @@ molestias) y la app le arma **una rutina nueva cada semana, sola**, con:
 - 🩹 **Filtro de molestias**: chips + **campo de texto libre** ("me duele la
   rodilla al bajar escaleras") que la app traduce a las categorías que filtran
 - 🥋 **Objetivo jiu jitsu**: prioriza agarre, cadera y cuello
-- 🏋️ **77 ejercicios activos** con el equipamiento disponible en el gym
-  (relevado del reel, más kettlebells y mazas): barra olímpica, barra EZ,
-  trap bar, mancuernas, kettlebells, mazas, clavas, torre de poleas, TRX, espaldera,
-  balón medicinal, cajón pliométrico, soga, bolsa de boxeo, bandas y peso corporal
-- 🚫 **Sin máquinas guiadas**: no están en el gimnasio, así que
-  el motor nunca las ofrece (las fichas viejas se limpian solas)
+- 🏋️ **81 ejercicios activos** con el equipamiento disponible en el gym:
+  racks de sentadillas/barra, barra EZ, trap bar, mancuernas, kettlebells,
+  mazas, clavas, poleas (dorsalera/cruzada), prensa 90° (pronto 45°),
+  camilla de isquiotibiales, sillón de cuádriceps, sissy squat, TRX, espaldera,
+  balón medicinal, cajón pliométrico, soga, bolsa de boxeo, bandas, bancos y
+  peso corporal.
+- 🚫 **Sin máquinas no disponibles**: las que no están en el gimnasio se
+  mantienen retiradas (las fichas viejas se limpian solas).
 - 🎥 Cada tutorial dice **quién lo explica**, con link al canal del referente
   (Jeff Nippard, Layne Norton, Joshua Settlage, Phil Daru, Bill Campbell, etc.).
   Si el experto no tiene video del ejercicio, se conserva el tutorial genérico
